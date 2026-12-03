@@ -219,4 +219,272 @@
   <section id="activation-screen">
     <div class="activation-card">
       <h1>تفعيل الوصول إلى الكتاب</h1>
-      <p>أدخل ك
+      <p>أدخل كود التفعيل الخاص بك لفتح نسخة القراءة المحمية.</p>
+
+      <form id="activation-form">
+        <div class="field-group">
+          <label for="reader-name">الاسم أو رقم القارئ (اختياري للعلامة المائية)</label>
+          <input type="text" id="reader-name" placeholder="مثال: قارئ 01" />
+        </div>
+
+        <div class="field-group">
+          <label for="activation-code">كود التفعيل</label>
+          <input type="text" id="activation-code" placeholder="أدخل الكود هنا" required />
+        </div>
+
+        <button type="submit" class="btn-primary">تفعيل وفتح الكتاب</button>
+        <div id="error-msg"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- شاشة عرض الكتاب -->
+  <section id="reader-screen">
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <button id="prev-page" class="tool-btn">السابقة</button>
+        <span class="page-info">
+          صفحة <span id="page-num">1</span> من <span id="page-count">-</span>
+        </span>
+        <button id="next-page" class="tool-btn">التالية</button>
+      </div>
+
+      <div class="toolbar-group">
+        <button id="zoom-out" class="tool-btn">-</button>
+        <span class="page-info" id="zoom-label">100%</span>
+        <button id="zoom-in" class="tool-btn">+</button>
+      </div>
+
+      <div class="toolbar-group">
+        <button id="logout-btn" class="tool-btn danger">تغيير الكود</button>
+      </div>
+    </div>
+
+    <div class="viewer-area">
+      <div class="page-wrapper" id="page-wrapper">
+        <canvas id="pdf-canvas"></canvas>
+        <div class="watermark-layer" id="watermark-layer"></div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // ضع هنا رابط CSV المنشور من جدول Google Sheets (ينتهي بـ output=csv)
+    const SHEET_CSV_URL = "ضع_رابط_CSV_الخاص_بجدول_Google_Sheets_هنا";
+
+    const STORAGE_KEY = "pdf_reader_activation_v1";
+    const PDF_URL = "./book.pdf";
+
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+    const activationScreen = document.getElementById("activation-screen");
+    const readerScreen = document.getElementById("reader-screen");
+    const activationForm = document.getElementById("activation-form");
+    const codeInput = document.getElementById("activation-code");
+    const nameInput = document.getElementById("reader-name");
+    const errorMsg = document.getElementById("error-msg");
+    const watermarkLayer = document.getElementById("watermark-layer");
+    const logoutBtn = document.getElementById("logout-btn");
+
+    const canvas = document.getElementById("pdf-canvas");
+    const ctx = canvas.getContext("2d");
+
+    let pdfDoc = null;
+    let currentPage = 1;
+    let scale = 1.15;
+    let isRendering = false;
+    let pendingPage = null;
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && ["s", "p", "u"].includes(e.key.toLowerCase())) {
+        e.preventDefault();
+      }
+    });
+
+    function parseCSVLine(line) {
+      const result = [];
+      let current = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === "," && !inQuotes) {
+          result.push(current.trim());
+          current = "";
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    async function fetchCodesFromSheet() {
+      const res = await fetch(`${SHEET_CSV_URL}?t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) throw new Error("فشل الاتصال بجدول الأكواد");
+
+      const text = await res.text();
+      const rows = text.split(/\r?\n/).filter((r) => r.trim() !== "");
+      if (rows.length < 2) return [];
+
+      const headers = parseCSVLine(rows[0]).map((h) => h.toLowerCase());
+      const codeIdx = headers.indexOf("code");
+      const statusIdx = headers.indexOf("status");
+      const readerIdx = headers.indexOf("reader");
+
+      return rows.slice(1).map((row) => {
+        const cols = parseCSVLine(row);
+        return {
+          code: (cols[codeIdx] || "").toUpperCase(),
+          status: (cols[statusIdx] || "active").toLowerCase(),
+          reader: cols[readerIdx] || ""
+        };
+      });
+    }
+
+    function buildWatermark(sessionData) {
+      watermarkLayer.innerHTML = "";
+      const readerLabel = sessionData.readerName ? sessionData.readerName : "نسخة مفعّلة";
+      const text = `${readerLabel} • ${sessionData.code}<br>${sessionData.activatedAt}`;
+
+      for (let i = 0; i < 12; i++) {
+        const div = document.createElement("div");
+        div.className = "watermark-item";
+        div.innerHTML = text;
+        watermarkLayer.appendChild(div);
+      }
+    }
+
+    function renderPage(num) {
+      isRendering = true;
+      pdfDoc.getPage(num).then((page) => {
+        const viewport = page.getViewport({ scale });
+        canvas.height = viewport.height;
+        canvas.width = viewport.width;
+
+        const renderContext = {
+          canvasContext: ctx,
+          viewport
+        };
+
+        page.render(renderContext).promise.then(() => {
+          isRendering = false;
+          document.getElementById("page-num").textContent = num;
+          document.getElementById("prev-page").disabled = num <= 1;
+          document.getElementById("next-page").disabled = num >= pdfDoc.numPages;
+
+          if (pendingPage !== null) {
+            const nextNum = pendingPage;
+            pendingPage = null;
+            renderPage(nextNum);
+          }
+        });
+      });
+    }
+
+    function queueRenderPage(num) {
+      if (isRendering) {
+        pendingPage = num;
+      } else {
+        renderPage(num);
+      }
+    }
+
+    async function startReader(sessionData) {
+      activationScreen.style.display = "none";
+      readerScreen.style.display = "flex";
+      buildWatermark(sessionData);
+
+      try {
+        pdfDoc = await pdfjsLib.getDocument(PDF_URL).promise;
+        document.getElementById("page-count").textContent = pdfDoc.numPages;
+        document.getElementById("zoom-label").textContent = `${Math.round(scale * 100)}%`;
+        renderPage(currentPage);
+      } catch (err) {
+        alert("تعذر تحميل ملف الكتاب book.pdf. تأكد من وجوده في نفس المجلد.");
+      }
+    }
+
+    activationForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const enteredCode = codeInput.value.trim().toUpperCase();
+      const customName = nameInput.value.trim();
+
+      errorMsg.textContent = "جاري التحقق من الكود...";
+
+      try {
+        const codes = await fetchCodesFromSheet();
+        const matched = codes.find((item) => item.code === enteredCode);
+
+        if (!matched) {
+          errorMsg.textContent = "كود التفعيل غير موجود. تأكد من كتابته بشكل صحيح.";
+          return;
+        }
+
+        if (matched.status !== "active") {
+          errorMsg.textContent = "هذا الكود متوقف حاليًا. تواصل مع الدعم لتفعيله.";
+          return;
+        }
+
+        errorMsg.textContent = "";
+        const sessionData = {
+          code: matched.code,
+          readerName: customName || matched.reader || "نسخة مفعّلة",
+          activatedAt: new Date().toLocaleDateString("ar-EG")
+        };
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(sessionData));
+        startReader(sessionData);
+      } catch (err) {
+        errorMsg.textContent = "تعذر التحقق الآن، يرجى المحاولة مرة أخرى بعد قليل.";
+      }
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    });
+
+    document.getElementById("prev-page").addEventListener("click", () => {
+      if (currentPage > 1) {
+        currentPage--;
+        queueRenderPage(currentPage);
+      }
+    });
+
+    document.getElementById("next-page").addEventListener("click", () => {
+      if (pdfDoc && currentPage < pdfDoc.numPages) {
+        currentPage++;
+        queueRenderPage(currentPage);
+      }
+    });
+
+    document.getElementById("zoom-in").addEventListener("click", () => {
+      scale = Math.min(2.2, +(scale + 0.15).toFixed(2));
+      document.getElementById("zoom-label").textContent = `${Math.round(scale * 100)}%`;
+      if (pdfDoc) queueRenderPage(currentPage);
+    });
+
+    document.getElementById("zoom-out").addEventListener("click", () => {
+      scale = Math.max(0.65, +(scale - 0.15).toFixed(2));
+      document.getElementById("zoom-label").textContent = `${Math.round(scale * 100)}%`;
+      if (pdfDoc) queueRenderPage(currentPage);
+    });
+
+    const savedSession = localStorage.getItem(STORAGE_KEY);
+    if (savedSession) {
+      try {
+        const parsed = JSON.parse(savedSession);
+        if (parsed && parsed.code) {
+          startReader(parsed);
+        }
+      } catch (_) {
+        localStorage.removeItem(STORAGE_KEY);
+      }
+    }
+  </script>
+</body>
+</html>
