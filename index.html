@@ -15,53 +15,195 @@
     body {
       margin: 0;
       font-family: Tahoma, Arial, sans-serif;
-      background-color: #18181d;
-      color: #ffffff;
+      background: #12151c;
+      color: #f3f4f6;
+      min-height: 100vh;
+    }
+
+    /* شاشة التفعيل */
+    #activation-screen {
+      min-height: 100vh;
       display: flex;
-      flex-direction: column;
       align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, #1f2937, #0f172a);
+    }
+
+    .activation-card {
+      width: 100%;
+      max-width: 420px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    .activation-card h1 {
+      margin: 0 0 8px;
+      font-size: 21px;
+      color: #ffffff;
+    }
+
+    .activation-card p {
+      margin: 0 0 20px;
+      font-size: 13.5px;
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 6px;
+      color: #e2e8f0;
+    }
+
+    .field-group input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .field-group input:focus {
+      border-color: #3b82f6;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    #error-msg {
+      margin-top: 12px;
+      color: #f87171;
+      font-size: 13px;
+      min-height: 18px;
+    }
+
+    /* واجهة القارئ */
+    #reader-screen {
+      display: none;
+      flex-direction: column;
       min-height: 100vh;
     }
 
     .toolbar {
-      width: 100%;
-      background-color: #262630;
-      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
       display: flex;
       flex-wrap: wrap;
-      justify-content: center;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+      padding: 10px 16px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
     }
 
-    .toolbar button {
-      background-color: #3b66f5;
-      color: #fff;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 6px;
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tool-btn {
+      padding: 7px 12px;
+      border: 1px solid #475569;
+      border-radius: 7px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 13px;
       cursor: pointer;
-      font-size: 14px;
     }
 
-    .toolbar button:disabled {
-      background-color: #555566;
+    .tool-btn:hover:not(:disabled) {
+      background: #2563eb;
+      border-color: #2563eb;
+    }
+
+    .tool-btn:disabled {
+      opacity: 0.45;
       cursor: not-allowed;
     }
 
-    .viewer-box {
-      margin: 20px;
-      position: relative;
-      display: inline-block;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+    .tool-btn.danger:hover {
+      background: #dc2626;
+      border-color: #dc2626;
     }
 
-    canvas {
+    .page-info {
+      font-size: 13px;
+      color: #e2e8f0;
+      padding: 0 6px;
+    }
+
+    .viewer-area {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px 12px 40px;
+      overflow: auto;
+    }
+
+    .page-wrapper {
+      position: relative;
+      display: inline-block;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
+      background: #ffffff;
+    }
+
+    canvas#pdf-canvas {
       display: block;
-      max-width: 100%;
-      height: auto;
-      background-color: #fff;
+    }
+
+    /* طبقة العلامة المائية */
+    .watermark-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      align-items: center;
+      justify-items: center;
+    }
+
+    .watermark-item {
+      transform: rotate(-28deg);
+      color: rgba(15, 23, 42, 0.14);
+      font-size: 14px;
+      font-weight: bold;
+      text-align: center;
+      line-height: 1.4;
+      white-space: nowrap;
+      padding: 8px;
     }
 
     @media print {
@@ -73,113 +215,225 @@
 </head>
 <body oncontextmenu="return false;">
 
-  <div class="toolbar">
-    <button id="prev-page" onclick="prevPage()">الصفحة السابقة</button>
-    <span>صفحة <strong id="page-num">0</strong> من <strong id="page-count">0</strong></span>
-    <button id="next-page" onclick="nextPage()">الصفحة التالية</button>
-    <button onclick="changeZoom(-0.2)">تصغير -</button>
-    <span id="zoom-text">120%</span>
-    <button onclick="changeZoom(0.2)">تكبير +</button>
-  </div>
+  <!-- شاشة إدخال كود التفعيل -->
+  <section id="activation-screen">
+    <div class="activation-card">
+      <h1>تفعيل الوصول إلى الكتاب</h1>
+      <p>أدخل كود التفعيل الخاص بك لفتح نسخة القراءة المحمية.</p>
 
-  <div class="viewer-box">
-    <canvas id="pdf-canvas"></canvas>
-  </div>
+      <form id="activation-form">
+        <div class="field-group">
+          <label for="reader-name">الاسم أو رقم القارئ (اختياري للعلامة المائية)</label>
+          <input type="text" id="reader-name" placeholder="مثال: قارئ 01" />
+        </div>
+
+        <div class="field-group">
+          <label for="activation-code">كود التفعيل</label>
+          <input type="text" id="activation-code" placeholder="أدخل الكود هنا" required />
+        </div>
+
+        <button type="submit" class="btn-primary">تفعيل وفتح الكتاب</button>
+        <div id="error-msg"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- شاشة عرض الكتاب -->
+  <section id="reader-screen">
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <button id="prev-page" class="tool-btn">السابقة</button>
+        <span class="page-info">
+          صفحة <span id="page-num">1</span> من <span id="page-count">-</span>
+        </span>
+        <button id="next-page" class="tool-btn">التالية</button>
+      </div>
+
+      <div class="toolbar-group">
+        <button id="zoom-out" class="tool-btn">-</button>
+        <span class="page-info" id="zoom-label">100%</span>
+        <button id="zoom-in" class="tool-btn">+</button>
+      </div>
+
+      <div class="toolbar-group">
+        <button id="logout-btn" class="tool-btn danger">تغيير الكود</button>
+      </div>
+    </div>
+
+    <div class="viewer-area">
+      <div class="page-wrapper" id="page-wrapper">
+        <canvas id="pdf-canvas"></canvas>
+        <div class="watermark-layer" id="watermark-layer"></div>
+      </div>
+    </div>
+  </section>
 
   <script>
-    const PDF_URL = 'book.pdf';
-    const WATERMARK_TEXT = 'قراءة فقط - نسخة محمية';
+    // 1) قائمة الأكواد المسموحة (عدّلها أو أضف أكوادًا جديدة حسب حاجتك)
+    const VALID_CODES = [
+      "BOOK-101",
+      "BOOK-102",
+      "READ-2026"
+    ];
+
+    const STORAGE_KEY = "pdf_reader_activation_v1";
+    const PDF_URL = "./book.pdf";
 
     pdfjsLib.GlobalWorkerOptions.workerSrc =
-      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+    const activationScreen = document.getElementById("activation-screen");
+    const readerScreen = document.getElementById("reader-screen");
+    const activationForm = document.getElementById("activation-form");
+    const codeInput = document.getElementById("activation-code");
+    const nameInput = document.getElementById("reader-name");
+    const errorMsg = document.getElementById("error-msg");
+    const watermarkLayer = document.getElementById("watermark-layer");
+    const logoutBtn = document.getElementById("logout-btn");
+
+    const canvas = document.getElementById("pdf-canvas");
+    const ctx = canvas.getContext("2d");
 
     let pdfDoc = null;
     let currentPage = 1;
-    let scale = 1.2;
+    let scale = 1.15;
     let isRendering = false;
+    let pendingPage = null;
 
-    const canvas = document.getElementById('pdf-canvas');
-    const ctx = canvas.getContext('2d');
-
-    pdfjsLib.getDocument(PDF_URL).promise.then((doc) => {
-      pdfDoc = doc;
-      document.getElementById('page-count').textContent = pdfDoc.numPages;
-      renderPage(currentPage);
-    }).catch((err) => {
-      alert('تعذر تحميل ملف PDF: ' + err.message);
+    // منع اختصارات الحفظ والطباعة الشائعة
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && ["s", "p", "u"].includes(e.key.toLowerCase())) {
+        e.preventDefault();
+      }
     });
 
-    async function renderPage(num) {
-      if (isRendering) return;
-      isRendering = true;
+    function buildWatermark(sessionData) {
+      watermarkLayer.innerHTML = "";
+      const readerLabel = sessionData.readerName ? sessionData.readerName : "نسخة مفعّلة";
+      const text = `${readerLabel} • ${sessionData.code}<br>${sessionData.activatedAt}`;
 
-      const page = await pdfDoc.getPage(num);
-      const viewport = page.getViewport({ scale });
-
-      canvas.width = viewport.width;
-      canvas.height = viewport.height;
-
-      await page.render({
-        canvasContext: ctx,
-        viewport
-      }).promise;
-
-      drawWatermark();
-
-      document.getElementById('page-num').textContent = num;
-      document.getElementById('zoom-text').textContent = Math.round(scale * 100) + '%';
-      document.getElementById('prev-page').disabled = num <= 1;
-      document.getElementById('next-page').disabled = num >= pdfDoc.numPages;
-
-      isRendering = false;
-    }
-
-    function drawWatermark() {
-      ctx.save();
-      ctx.font = 'bold 24px Tahoma, Arial, sans-serif';
-      ctx.fillStyle = 'rgba(180, 0, 0, 0.14)';
-      ctx.textAlign = 'center';
-      ctx.translate(canvas.width / 2, canvas.height / 2);
-      ctx.rotate(-0.45);
-
-      for (let y = -canvas.height; y < canvas.height; y += 140) {
-        for (let x = -canvas.width; x < canvas.width; x += 320) {
-          ctx.fillText(WATERMARK_TEXT, x, y);
-        }
+      for (let i = 0; i < 12; i++) {
+        const div = document.createElement("div");
+        div.className = "watermark-item";
+        div.innerHTML = text;
+        watermarkLayer.appendChild(div);
       }
-      ctx.restore();
     }
 
-    function prevPage() {
+    function renderPage(num) {
+      isRendering = true;
+      pdfDoc.getPage(num).then((page) => {
+        const viewport = page.getViewport({ scale });
+        canvas.height = viewport.height;
+        canvas.width = viewport.width;
+
+        const renderContext = {
+          canvasContext: ctx,
+          viewport
+        };
+
+        page.render(renderContext).promise.then(() => {
+          isRendering = false;
+          document.getElementById("page-num").textContent = num;
+          document.getElementById("prev-page").disabled = num <= 1;
+          document.getElementById("next-page").disabled = num >= pdfDoc.numPages;
+
+          if (pendingPage !== null) {
+            const nextNum = pendingPage;
+            pendingPage = null;
+            renderPage(nextNum);
+          }
+        });
+      });
+    }
+
+    function queueRenderPage(num) {
+      if (isRendering) {
+        pendingPage = num;
+      } else {
+        renderPage(num);
+      }
+    }
+
+    async function startReader(sessionData) {
+      activationScreen.style.display = "none";
+      readerScreen.style.display = "flex";
+      buildWatermark(sessionData);
+
+      try {
+        pdfDoc = await pdfjsLib.getDocument(PDF_URL).promise;
+        document.getElementById("page-count").textContent = pdfDoc.numPages;
+        document.getElementById("zoom-label").textContent = `${Math.round(scale * 100)}%`;
+        renderPage(currentPage);
+      } catch (err) {
+        alert("تعذر تحميل ملف الكتاب book.pdf. تأكد من وجوده في نفس المجلد.");
+      }
+    }
+
+    activationForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const enteredCode = codeInput.value.trim().toUpperCase();
+      const readerName = nameInput.value.trim();
+
+      if (!VALID_CODES.includes(enteredCode)) {
+        errorMsg.textContent = "كود التفعيل غير صحيح. يرجى التحقق من الكود والمحاولة مرة أخرى.";
+        return;
+      }
+
+      errorMsg.textContent = "";
+      const sessionData = {
+        code: enteredCode,
+        readerName,
+        activatedAt: new Date().toLocaleDateString("ar-EG")
+      };
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(sessionData));
+      startReader(sessionData);
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    });
+
+    document.getElementById("prev-page").addEventListener("click", () => {
       if (currentPage > 1) {
         currentPage--;
-        renderPage(currentPage);
-      }
-    }
-
-    function nextPage() {
-      if (currentPage < pdfDoc.numPages) {
-        currentPage++;
-        renderPage(currentPage);
-      }
-    }
-
-    function changeZoom(delta) {
-      const nextScale = scale + delta;
-      if (nextScale >= 0.6 && nextScale <= 2.4) {
-        scale = nextScale;
-        renderPage(currentPage);
-      }
-    }
-
-    document.addEventListener('keydown', function (e) {
-      if ((e.ctrlKey || e.metaKey) && ['s', 'p', 'u', 'c'].includes(e.key.toLowerCase())) {
-        e.preventDefault();
-      }
-      if (e.key === 'F12') {
-        e.preventDefault();
+        queueRenderPage(currentPage);
       }
     });
+
+    document.getElementById("next-page").addEventListener("click", () => {
+      if (pdfDoc && currentPage < pdfDoc.numPages) {
+        currentPage++;
+        queueRenderPage(currentPage);
+      }
+    });
+
+    document.getElementById("zoom-in").addEventListener("click", () => {
+      scale = Math.min(2.2, +(scale + 0.15).toFixed(2));
+      document.getElementById("zoom-label").textContent = `${Math.round(scale * 100)}%`;
+      if (pdfDoc) queueRenderPage(currentPage);
+    });
+
+    document.getElementById("zoom-out").addEventListener("click", () => {
+      scale = Math.max(0.65, +(scale - 0.15).toFixed(2));
+      document.getElementById("zoom-label").textContent = `${Math.round(scale * 100)}%`;
+      if (pdfDoc) queueRenderPage(currentPage);
+    });
+
+    // التحقق التلقائي إذا كان التفعيل محفوظًا مسبقًا
+    const savedSession = localStorage.getItem(STORAGE_KEY);
+    if (savedSession) {
+      try {
+        const parsed = JSON.parse(savedSession);
+        if (parsed && VALID_CODES.includes(parsed.code)) {
+          startReader(parsed);
+        }
+      } catch (_) {
+        localStorage.removeItem(STORAGE_KEY);
+      }
+    }
   </script>
 </body>
 </html>
