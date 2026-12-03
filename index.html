@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>عارض الكتاب - قراءة فقط</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      font-family: Tahoma, Arial, sans-serif;
+      background-color: #18181d;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .toolbar {
+      width: 100%;
+      background-color: #262630;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .toolbar button {
+      background-color: #3b66f5;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .toolbar button:disabled {
+      background-color: #555566;
+      cursor: not-allowed;
+    }
+
+    .viewer-box {
+      margin: 20px;
+      position: relative;
+      display: inline-block;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      background-color: #fff;
+    }
+
+    @media print {
+      body {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body oncontextmenu="return false;">
+
+  <div class="toolbar">
+    <button id="prev-page" onclick="prevPage()">الصفحة السابقة</button>
+    <span>صفحة <strong id="page-num">0</strong> من <strong id="page-count">0</strong></span>
+    <button id="next-page" onclick="nextPage()">الصفحة التالية</button>
+    <button onclick="changeZoom(-0.2)">تصغير -</button>
+    <span id="zoom-text">120%</span>
+    <button onclick="changeZoom(0.2)">تكبير +</button>
+  </div>
+
+  <div class="viewer-box">
+    <canvas id="pdf-canvas"></canvas>
+  </div>
+
+  <script>
+    const PDF_URL = 'book.pdf';
+    const WATERMARK_TEXT = 'قراءة فقط - نسخة محمية';
+
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    let pdfDoc = null;
+    let currentPage = 1;
+    let scale = 1.2;
+    let isRendering = false;
+
+    const canvas = document.getElementById('pdf-canvas');
+    const ctx = canvas.getContext('2d');
+
+    pdfjsLib.getDocument(PDF_URL).promise.then((doc) => {
+      pdfDoc = doc;
+      document.getElementById('page-count').textContent = pdfDoc.numPages;
+      renderPage(currentPage);
+    }).catch((err) => {
+      alert('تعذر تحميل ملف PDF: ' + err.message);
+    });
+
+    async function renderPage(num) {
+      if (isRendering) return;
+      isRendering = true;
+
+      const page = await pdfDoc.getPage(num);
+      const viewport = page.getViewport({ scale });
+
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+
+      await page.render({
+        canvasContext: ctx,
+        viewport
+      }).promise;
+
+      drawWatermark();
+
+      document.getElementById('page-num').textContent = num;
+      document.getElementById('zoom-text').textContent = Math.round(scale * 100) + '%';
+      document.getElementById('prev-page').disabled = num <= 1;
+      document.getElementById('next-page').disabled = num >= pdfDoc.numPages;
+
+      isRendering = false;
+    }
+
+    function drawWatermark() {
+      ctx.save();
+      ctx.font = 'bold 24px Tahoma, Arial, sans-serif';
+      ctx.fillStyle = 'rgba(180, 0, 0, 0.14)';
+      ctx.textAlign = 'center';
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.rotate(-0.45);
+
+      for (let y = -canvas.height; y < canvas.height; y += 140) {
+        for (let x = -canvas.width; x < canvas.width; x += 320) {
+          ctx.fillText(WATERMARK_TEXT, x, y);
+        }
+      }
+      ctx.restore();
+    }
+
+    function prevPage() {
+      if (currentPage > 1) {
+        currentPage--;
+        renderPage(currentPage);
+      }
+    }
+
+    function nextPage() {
+      if (currentPage < pdfDoc.numPages) {
+        currentPage++;
+        renderPage(currentPage);
+      }
+    }
+
+    function changeZoom(delta) {
+      const nextScale = scale + delta;
+      if (nextScale >= 0.6 && nextScale <= 2.4) {
+        scale = nextScale;
+        renderPage(currentPage);
+      }
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && ['s', 'p', 'u', 'c'].includes(e.key.toLowerCase())) {
+        e.preventDefault();
+      }
+      if (e.key === 'F12') {
+        e.preventDefault();
+      }
+    });
+  </script>
+</body>
+</html>
