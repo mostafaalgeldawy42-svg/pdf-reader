@@ -269,7 +269,7 @@
   </section>
 
   <script>
-    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTUn7Kn0WpfEw8Ah8tIGp3WUp_K0fKOSs5Gno9CEFH CustomUrl.../pub?gid=0&single=true&output=csv";
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTUn7Kn0WpfEw8Ah8tlGp3WUp_K0fKOSs5Gno9CEFHZxrVbZfZPD68KNa1-8cspn1ngmxMHCTVMlsYr/pub?gid=0&single=true&output=csv";
 
     const STORAGE_KEY = "pdf_reader_activation_v1";
     const PDF_URL = "./book.pdf";
@@ -322,7 +322,7 @@
     }
 
     async function fetchCodesFromSheet() {
-      const res = await fetch(`${SHEET_CSV_URL}?t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`${SHEET_CSV_URL}&t=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) throw new Error("فشل الاتصال بجدول الأكواد");
 
       const text = await res.text();
@@ -454,36 +454,4 @@
       }
     });
 
-    document.getElementById("next-page").addEventListener("click", () => {
-      if (pdfDoc && currentPage < pdfDoc.numPages) {
-        currentPage++;
-        queueRenderPage(currentPage);
-      }
-    });
-
-    document.getElementById("zoom-in").addEventListener("click", () => {
-      scale = Math.min(2.2, +(scale + 0.15).toFixed(2));
-      document.getElementById("zoom-label").textContent = `${Math.round(scale * 100)}%`;
-      if (pdfDoc) queueRenderPage(currentPage);
-    });
-
-    document.getElementById("zoom-out").addEventListener("click", () => {
-      scale = Math.max(0.65, +(scale - 0.15).toFixed(2));
-      document.getElementById("zoom-label").textContent = `${Math.round(scale * 100)}%`;
-      if (pdfDoc) queueRenderPage(currentPage);
-    });
-
-    const savedSession = localStorage.getItem(STORAGE_KEY);
-    if (savedSession) {
-      try {
-        const parsed = JSON.parse(savedSession);
-        if (parsed && parsed.code) {
-          startReader(parsed);
-        }
-      } catch (_) {
-        localStorage.removeItem(STORAGE_KEY);
-      }
-    }
-  </script>
-</body>
-</html>
+    document
