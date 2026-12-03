@@ -454,4 +454,36 @@
       }
     });
 
-    document
+    document.getElementById("next-page").addEventListener("click", () => {
+      if (pdfDoc && currentPage < pdfDoc.numPages) {
+        currentPage++;
+        queueRenderPage(currentPage);
+      }
+    });
+
+    document.getElementById("zoom-in").addEventListener("click", () => {
+      scale = Math.min(2.2, +(scale + 0.15).toFixed(2));
+      document.getElementById("zoom-label").textContent = `${Math.round(scale * 100)}%`;
+      if (pdfDoc) queueRenderPage(currentPage);
+    });
+
+    document.getElementById("zoom-out").addEventListener("click", () => {
+      scale = Math.max(0.65, +(scale - 0.15).toFixed(2));
+      document.getElementById("zoom-label").textContent = `${Math.round(scale * 100)}%`;
+      if (pdfDoc) queueRenderPage(currentPage);
+    });
+
+    const savedSession = localStorage.getItem(STORAGE_KEY);
+    if (savedSession) {
+      try {
+        const parsed = JSON.parse(savedSession);
+        if (parsed && parsed.code) {
+          startReader(parsed);
+        }
+      } catch (_) {
+        localStorage.removeItem(STORAGE_KEY);
+      }
+    }
+  </script>
+</body>
+</html>
