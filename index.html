@@ -269,12 +269,8 @@
   </section>
 
   <script>
-    // 1) قائمة الأكواد المسموحة (عدّلها أو أضف أكوادًا جديدة حسب حاجتك)
-    const VALID_CODES = [
-      "BOOK-101",
-      "BOOK-102",
-      "READ-2026"
-    ];
+    // ضع هنا رابط CSV المنشور من Google Sheets
+    const SHEET_CSV_URL = "ضع_رابط_CSV_الخاص_بجدول_Google_Sheets_هنا";
 
     const STORAGE_KEY = "pdf_reader_activation_v1";
     const PDF_URL = "./book.pdf";
@@ -300,12 +296,54 @@
     let isRendering = false;
     let pendingPage = null;
 
-    // منع اختصارات الحفظ والطباعة الشائعة
     document.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && ["s", "p", "u"].includes(e.key.toLowerCase())) {
         e.preventDefault();
       }
     });
+
+    function parseCSVLine(line) {
+      const result = [];
+      let current = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === "," && !inQuotes) {
+          result.push(current.trim());
+          current = "";
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    async function fetchCodesFromSheet() {
+      const res = await fetch(`${SHEET_CSV_URL}?t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) throw new Error("فشل الاتصال بجدول الأكواد");
+
+      const text = await res.text();
+      const rows = text.split(/\r?\n/).filter((r) => r.trim() !== "");
+      if (rows.length < 2) return [];
+
+      const headers = parseCSVLine(rows[0]).map((h) => h.toLowerCase());
+      const codeIdx = headers.indexOf("code");
+      const statusIdx = headers.indexOf("status");
+      const readerIdx = headers.indexOf("reader");
+
+      return rows.slice(1).map((row) => {
+        const cols = parseCSVLine(row);
+        return {
+          code: (cols[codeIdx] || "").toUpperCase(),
+          status: (cols[statusIdx] || "active").toLowerCase(),
+          reader: cols[readerIdx] || ""
+        };
+      });
+    }
 
     function buildWatermark(sessionData) {
       watermarkLayer.innerHTML = "";
@@ -370,25 +408,39 @@
       }
     }
 
-    activationForm.addEventListener("submit", (e) => {
+    activationForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const enteredCode = codeInput.value.trim().toUpperCase();
-      const readerName = nameInput.value.trim();
+      const customName = nameInput.value.trim();
 
-      if (!VALID_CODES.includes(enteredCode)) {
-        errorMsg.textContent = "كود التفعيل غير صحيح. يرجى التحقق من الكود والمحاولة مرة أخرى.";
-        return;
+      errorMsg.textContent = "جاري التحقق من الكود...";
+
+      try {
+        const codes = await fetchCodesFromSheet();
+        const matched = codes.find((item) => item.code === enteredCode);
+
+        if (!matched) {
+          errorMsg.textContent = "كود التفعيل غير موجود. تأكد من كتابته بشكل صحيح.";
+          return;
+        }
+
+        if (matched.status !== "active") {
+          errorMsg.textContent = "هذا الكود متوقف حاليًا. تواصل مع الدعم لتفعيله.";
+          return;
+        }
+
+        errorMsg.textContent = "";
+        const sessionData = {
+          code: matched.code,
+          readerName: customName || matched.reader || "نسخة مفعّلة",
+          activatedAt: new Date().toLocaleDateString("ar-EG")
+        };
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(sessionData));
+        startReader(sessionData);
+      } catch (err) {
+        errorMsg.textContent = "تعذر التحقق الآن، يرجى المحاولة مرة أخرى بعد قليل.";
       }
-
-      errorMsg.textContent = "";
-      const sessionData = {
-        code: enteredCode,
-        readerName,
-        activatedAt: new Date().toLocaleDateString("ar-EG")
-      };
-
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(sessionData));
-      startReader(sessionData);
     });
 
     logoutBtn.addEventListener("click", () => {
@@ -422,12 +474,11 @@
       if (pdfDoc) queueRenderPage(currentPage);
     });
 
-    // التحقق التلقائي إذا كان التفعيل محفوظًا مسبقًا
     const savedSession = localStorage.getItem(STORAGE_KEY);
     if (savedSession) {
       try {
         const parsed = JSON.parse(savedSession);
-        if (parsed && VALID_CODES.includes(parsed.code)) {
+        if (parsed && parsed.code) {
           startReader(parsed);
         }
       } catch (_) {
