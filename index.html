@@ -588,4 +588,22 @@
         errorMsg.textContent = "جاري التحقق من صلاحية الجلسة...";
 
         const codes = await fetchCodesFromSheet();
-        const matched = codes.find
+        const matched = codes.find((item) => item.code === parsed.code);
+
+        if (!matched || matched.status !== "active") {
+          localStorage.removeItem(STORAGE_KEY);
+          errorMsg.textContent = "انتهت صلاحية هذا الكود أو تم إيقافه.";
+          return;
+        }
+
+        errorMsg.textContent = "";
+        startReader(parsed);
+      } catch (_) {
+        errorMsg.textContent = "تعذر التحقق من الكود المحفوظ حاليًا. حاول مجددًا.";
+      } finally {
+        submitBtn.disabled = false;
+      }
+    })();
+  </script>
+</body>
+</html>
