@@ -73,6 +73,8 @@
       color: #ffffff;
       font-size: 14px;
       outline: none;
+      user-select: text;
+      -webkit-user-select: text;
     }
 
     .field-group input:focus {
@@ -92,8 +94,13 @@
       margin-top: 6px;
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       background: #1d4ed8;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: wait;
     }
 
     #error-msg {
@@ -157,53 +164,57 @@
     }
 
     .page-info {
+      display: flex;
+      align-items: center;
+      gap: 6px;
       font-size: 13px;
       color: #e2e8f0;
-      padding: 0 6px;
+      padding: 0 4px;
+    }
+
+    .page-jump-input {
+      width: 54px;
+      padding: 5px 6px;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 13px;
+      text-align: center;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .page-jump-input:focus {
+      border-color: #3b82f6;
     }
 
     .viewer-area {
       flex: 1;
       display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      padding: 24px 12px 40px;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 12px 40px;
       overflow: auto;
+    }
+
+    #loading-status {
+      padding: 24px;
+      color: #cbd5e1;
+      font-size: 14px;
     }
 
     .page-wrapper {
       position: relative;
-      display: inline-block;
+      display: none;
       box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
       background: #ffffff;
     }
 
     canvas#pdf-canvas {
       display: block;
-    }
-
-    /* طبقة العلامة المائية */
-    .watermark-layer {
-      position: absolute;
-      inset: 0;
       pointer-events: none;
-      overflow: hidden;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(4, 1fr);
-      align-items: center;
-      justify-items: center;
-    }
-
-    .watermark-item {
-      transform: rotate(-28deg);
-      color: rgba(15, 23, 42, 0.14);
-      font-size: 14px;
-      font-weight: bold;
-      text-align: center;
-      line-height: 1.4;
-      white-space: nowrap;
-      padding: 8px;
     }
 
     @media print {
@@ -213,7 +224,7 @@
     }
   </style>
 </head>
-<body oncontextmenu="return false;">
+<body oncontextmenu="return false;" ondragstart="return false;">
 
   <!-- شاشة إدخال كود التفعيل -->
   <section id="activation-screen">
@@ -224,7 +235,7 @@
       <form id="activation-form">
         <div class="field-group">
           <label for="reader-name">الاسم أو رقم القارئ (اختياري للعلامة المائية)</label>
-          <input type="text" id="reader-name" placeholder="مثال: قارئ 01" />
+          <input type="text" id="reader-name" placeholder="مثال: قارئ 01" maxlength="40" />
         </div>
 
         <div class="field-group">
@@ -232,7 +243,7 @@
           <input type="text" id="activation-code" placeholder="أدخل الكود هنا" required />
         </div>
 
-        <button type="submit" class="btn-primary">تفعيل وفتح الكتاب</button>
+        <button type="submit" id="submit-btn" class="btn-primary">تفعيل وفتح الكتاب</button>
         <div id="error-msg"></div>
       </form>
     </div>
@@ -244,7 +255,9 @@
       <div class="toolbar-group">
         <button id="prev-page" class="tool-btn">السابقة</button>
         <span class="page-info">
-          صفحة <span id="page-num">1</span> من <span id="page-count">-</span>
+          صفحة
+          <input type="number" id="page-jump" class="page-jump-input" min="1" value="1" aria-label="رقم الصفحة" />
+          من <span id="page-count">-</span>
         </span>
         <button id="next-page" class="tool-btn">التالية</button>
       </div>
@@ -253,6 +266,7 @@
         <button id="zoom-out" class="tool-btn">-</button>
         <span class="page-info" id="zoom-label">100%</span>
         <button id="zoom-in" class="tool-btn">+</button>
+        <button id="fit-width" class="tool-btn">ملاءمة العرض</button>
       </div>
 
       <div class="toolbar-group">
@@ -260,10 +274,10 @@
       </div>
     </div>
 
-    <div class="viewer-area">
+    <div class="viewer-area" id="viewer-area">
+      <div id="loading-status">جاري تحميل الكتاب...</div>
       <div class="page-wrapper" id="page-wrapper">
         <canvas id="pdf-canvas"></canvas>
-        <div class="watermark-layer" id="watermark-layer"></div>
       </div>
     </div>
   </section>
@@ -280,11 +294,15 @@
     const activationScreen = document.getElementById("activation-screen");
     const readerScreen = document.getElementById("reader-screen");
     const activationForm = document.getElementById("activation-form");
+    const submitBtn = document.getElementById("submit-btn");
     const codeInput = document.getElementById("activation-code");
     const nameInput = document.getElementById("reader-name");
     const errorMsg = document.getElementById("error-msg");
-    const watermarkLayer = document.getElementById("watermark-layer");
     const logoutBtn = document.getElementById("logout-btn");
+    const viewerArea = document.getElementById("viewer-area");
+    const loadingStatus = document.getElementById("loading-status");
+    const pageWrapper = document.getElementById("page-wrapper");
+    const pageJumpInput = document.getElementById("page-jump");
 
     const canvas = document.getElementById("pdf-canvas");
     const ctx = canvas.getContext("2d");
@@ -292,12 +310,23 @@
     let pdfDoc = null;
     let currentPage = 1;
     let scale = 1.15;
-    let isRendering = false;
-    let pendingPage = null;
+    let currentRenderTask = null;
+    let activeSession = null;
 
+    // منع اختصارات الحفظ والطباعة وعرض المصدر
     document.addEventListener("keydown", (e) => {
-      if ((e.ctrlKey || e.metaKey) && ["s", "p", "u"].includes(e.key.toLowerCase())) {
+      if ((e.ctrlKey || e.metaKey) && ["s", "p", "u", "c"].includes(e.key.toLowerCase())) {
         e.preventDefault();
+        return;
+      }
+
+      // التنقل بالأسهم داخل القارئ (مراعاة اتجاه RTL)
+      if (readerScreen.style.display === "flex" && document.activeElement !== pageJumpInput) {
+        if (e.key === "ArrowLeft") {
+          goToPage(currentPage + 1);
+        } else if (e.key === "ArrowRight") {
+          goToPage(currentPage - 1);
+        }
       }
     });
 
@@ -344,66 +373,135 @@
       });
     }
 
-    function buildWatermark(sessionData) {
-      watermarkLayer.innerHTML = "";
-      const readerLabel = sessionData.readerName ? sessionData.readerName : "نسخة مفعّلة";
-      const text = `${readerLabel} • ${sessionData.code}<br>${sessionData.activatedAt}`;
+    function drawCanvasWatermark(sessionData, width, height, dpr) {
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.14)";
+      ctx.font = "bold 14px Tahoma, Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
 
-      for (let i = 0; i < 12; i++) {
-        const div = document.createElement("div");
-        div.className = "watermark-item";
-        div.innerHTML = text;
-        watermarkLayer.appendChild(div);
+      const label = `${sessionData.readerName} • ${sessionData.code}`;
+      const dateStr = sessionData.activatedAt;
+      const cols = 3;
+      const rows = 4;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const x = ((c + 0.5) / cols) * width;
+          const y = ((r + 0.5) / rows) * height;
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate((-28 * Math.PI) / 180);
+          ctx.fillText(label, 0, -9);
+          ctx.fillText(dateStr, 0, 11);
+          ctx.restore();
+        }
       }
+      ctx.restore();
     }
 
-    function renderPage(num) {
-      isRendering = true;
-      pdfDoc.getPage(num).then((page) => {
+    function saveProgress(code, pageNum) {
+      try {
+        localStorage.setItem(`${STORAGE_KEY}_page_${code}`, String(pageNum));
+      } catch (_) {}
+    }
+
+    function loadProgress(code, maxPages) {
+      try {
+        const saved = parseInt(localStorage.getItem(`${STORAGE_KEY}_page_${code}`), 10);
+        if (saved >= 1 && saved <= maxPages) return saved;
+      } catch (_) {}
+      return 1;
+    }
+
+    async function renderPage(num) {
+      if (!pdfDoc) return;
+
+      if (currentRenderTask) {
+        currentRenderTask.cancel();
+      }
+
+      try {
+        const page = await pdfDoc.getPage(num);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const viewport = page.getViewport({ scale });
-        canvas.height = viewport.height;
-        canvas.width = viewport.width;
+
+        canvas.width = Math.floor(viewport.width * dpr);
+        canvas.height = Math.floor(viewport.height * dpr);
+        canvas.style.width = `${Math.floor(viewport.width)}px`;
+        canvas.style.height = `${Math.floor(viewport.height)}px`;
 
         const renderContext = {
           canvasContext: ctx,
-          viewport
+          viewport,
+          transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null
         };
 
-        page.render(renderContext).promise.then(() => {
-          isRendering = false;
-          document.getElementById("page-num").textContent = num;
-          document.getElementById("prev-page").disabled = num <= 1;
-          document.getElementById("next-page").disabled = num >= pdfDoc.numPages;
+        currentRenderTask = page.render(renderContext);
+        await currentRenderTask.promise;
+        currentRenderTask = null;
 
-          if (pendingPage !== null) {
-            const nextNum = pendingPage;
-            pendingPage = null;
-            renderPage(nextNum);
-          }
-        });
-      });
-    }
+        drawCanvasWatermark(activeSession, viewport.width, viewport.height, dpr);
 
-    function queueRenderPage(num) {
-      if (isRendering) {
-        pendingPage = num;
-      } else {
-        renderPage(num);
+        pageJumpInput.value = num;
+        document.getElementById("prev-page").disabled = num <= 1;
+        document.getElementById("next-page").disabled = num >= pdfDoc.numPages;
+        document.getElementById("zoom-label").textContent = `${Math.round(scale * 100)}%`;
+
+        saveProgress(activeSession.code, num);
+      } catch (err) {
+        if (err && err.name !== "RenderingCancelledException") {
+          console.error(err);
+        }
       }
     }
 
+    function goToPage(num) {
+      if (!pdfDoc) return;
+      const target = Math.max(1, Math.min(pdfDoc.numPages, num));
+      if (target !== currentPage || pageWrapper.style.display === "none") {
+        currentPage = target;
+        renderPage(currentPage);
+      }
+    }
+
+    async function fitToWidth() {
+      if (!pdfDoc) return;
+      const page = await pdfDoc.getPage(currentPage);
+      const baseViewport = page.getViewport({ scale: 1 });
+      const availableWidth = Math.max(280, viewerArea.clientWidth - 32);
+      scale = Math.min(2.2, Math.max(0.5, +(availableWidth / baseViewport.width).toFixed(2)));
+      renderPage(currentPage);
+    }
+
     async function startReader(sessionData) {
+      activeSession = sessionData;
       activationScreen.style.display = "none";
       readerScreen.style.display = "flex";
-      buildWatermark(sessionData);
+      loadingStatus.style.display = "block";
+      pageWrapper.style.display = "none";
 
       try {
         pdfDoc = await pdfjsLib.getDocument(PDF_URL).promise;
         document.getElementById("page-count").textContent = pdfDoc.numPages;
-        document.getElementById("zoom-label").textContent = `${Math.round(scale * 100)}%`;
+        pageJumpInput.max = pdfDoc.numPages;
+
+        currentPage = loadProgress(sessionData.code, pdfDoc.numPages);
+
+        // ضبط الملاءمة تلقائيًا على الشاشات الصغيرة
+        const firstPage = await pdfDoc.getPage(currentPage);
+        const baseViewport = firstPage.getViewport({ scale: 1 });
+        const availableWidth = viewerArea.clientWidth - 32;
+        if (availableWidth < baseViewport.width * scale) {
+          scale = Math.max(0.5, +(availableWidth / baseViewport.width).toFixed(2));
+        }
+
+        loadingStatus.style.display = "none";
+        pageWrapper.style.display = "inline-block";
         renderPage(currentPage);
       } catch (err) {
-        alert("تعذر تحميل ملف الكتاب book.pdf. تأكد من وجوده في نفس المجلد.");
+        loadingStatus.textContent = "تعذر تحميل ملف الكتاب book.pdf. تأكد من وجوده في نفس المجلد.";
       }
     }
 
@@ -412,6 +510,7 @@
       const enteredCode = codeInput.value.trim().toUpperCase();
       const customName = nameInput.value.trim();
 
+      submitBtn.disabled = true;
       errorMsg.textContent = "جاري التحقق من الكود...";
 
       try {
@@ -439,6 +538,8 @@
         startReader(sessionData);
       } catch (err) {
         errorMsg.textContent = "تعذر التحقق الآن، يرجى المحاولة مرة أخرى بعد قليل.";
+      } finally {
+        submitBtn.disabled = false;
       }
     });
 
@@ -447,43 +548,44 @@
       location.reload();
     });
 
-    document.getElementById("prev-page").addEventListener("click", () => {
-      if (currentPage > 1) {
-        currentPage--;
-        queueRenderPage(currentPage);
-      }
-    });
+    document.getElementById("prev-page").addEventListener("click", () => goToPage(currentPage - 1));
+    document.getElementById("next-page").addEventListener("click", () => goToPage(currentPage + 1));
 
-    document.getElementById("next-page").addEventListener("click", () => {
-      if (pdfDoc && currentPage < pdfDoc.numPages) {
-        currentPage++;
-        queueRenderPage(currentPage);
+    pageJumpInput.addEventListener("change", () => {
+      const val = parseInt(pageJumpInput.value, 10);
+      if (!Number.isNaN(val)) {
+        goToPage(val);
+      } else {
+        pageJumpInput.value = currentPage;
       }
     });
 
     document.getElementById("zoom-in").addEventListener("click", () => {
-      scale = Math.min(2.2, +(scale + 0.15).toFixed(2));
-      document.getElementById("zoom-label").textContent = `${Math.round(scale * 100)}%`;
-      if (pdfDoc) queueRenderPage(currentPage);
+      scale = Math.min(2.4, +(scale + 0.15).toFixed(2));
+      if (pdfDoc) renderPage(currentPage);
     });
 
     document.getElementById("zoom-out").addEventListener("click", () => {
-      scale = Math.max(0.65, +(scale - 0.15).toFixed(2));
-      document.getElementById("zoom-label").textContent = `${Math.round(scale * 100)}%`;
-      if (pdfDoc) queueRenderPage(currentPage);
+      scale = Math.max(0.5, +(scale - 0.15).toFixed(2));
+      if (pdfDoc) renderPage(currentPage);
     });
 
-    const savedSession = localStorage.getItem(STORAGE_KEY);
-    if (savedSession) {
+    document.getElementById("fit-width").addEventListener("click", fitToWidth);
+
+    // التحقق من الجلسة المحفوظة وإعادة فحص صلاحية الكود من الجدول
+    (async function restoreSession() {
+      const savedSession = localStorage.getItem(STORAGE_KEY);
+      if (!savedSession) return;
+
       try {
         const parsed = JSON.parse(savedSession);
-        if (parsed && parsed.code) {
-          startReader(parsed);
+        if (!parsed || !parsed.code) {
+          localStorage.removeItem(STORAGE_KEY);
+          return;
         }
-      } catch (_) {
-        localStorage.removeItem(STORAGE_KEY);
-      }
-    }
-  </script>
-</body>
-</html>
+
+        submitBtn.disabled = true;
+        errorMsg.textContent = "جاري التحقق من صلاحية الجلسة...";
+
+        const codes = await fetchCodesFromSheet();
+        const matched = codes.find
