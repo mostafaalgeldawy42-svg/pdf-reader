@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>أهم 1000 كلمة للمحادثات اليومية | عارض الكتاب</title>
-  <meta name="description" content="كتاب أهم 1000 كلمة للمحادثات اليومية لتعلّم الإنجليزية. السعر 100 جنيه، والتفعيل بعد إرسال صورة الدفع عبر واتساب." />
+  <meta name="description" content="1000 كلمة إنجليزية للمحادثات اليومية، في 10 وحدات حياتية مع ترجمة دقيقة وأمثلة عملية. سعر الكتاب 100 جنيه، والتفعيل بعد إرسال الإيصال عبر واتساب." />
   <meta property="og:title" content="أهم 1000 كلمة للمحادثات اليومية" />
-  <meta property="og:description" content="وسّع مفرداتك الإنجليزية للكلام اليومي. سعر الكتاب 100 جنيه، مع تفعيل عبر واتساب بعد الدفع." />
+  <meta property="og:description" content="طوّر مفرداتك بـ1000 كلمة للمحادثات اليومية، مرتبة في 10 وحدات مع ترجمة دقيقة وأمثلة عملية." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -173,6 +173,15 @@
     .direct-payment { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 58px; font-size: 16px; text-decoration: none; }
     .payment-note { margin: -8px 0 0 !important; color: #b6c5d7 !important; font-size: 12px !important; text-align: center; }
     .payment-details-trigger { margin: -4px 0 8px; font-size: 12px; }
+    .share-reward { padding: 15px; border: 1px solid rgba(52, 211, 153, 0.28); border-radius: 14px; background: linear-gradient(145deg, rgba(16, 185, 129, 0.09), rgba(59, 130, 246, 0.07)); }
+    .share-reward h3 { margin: 0 0 6px; font-size: 16px; color: #d1fae5; }
+    .share-reward p { margin: 0 0 11px; font-size: 12px; line-height: 1.8; }
+    .share-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .share-action { display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px; border: 1px solid rgba(96, 165, 250, 0.35); border-radius: 8px; background: rgba(59, 130, 246, 0.15); color: #dbeafe; font: inherit; font-size: 12px; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+    .share-action.whatsapp { border-color: rgba(52, 211, 153, 0.35); background: rgba(16, 185, 129, 0.14); color: #d1fae5; }
+    .share-action:hover, .share-action:focus-visible { background: var(--accent); color: #fff; }
+    .share-action.whatsapp:hover, .share-action.whatsapp:focus-visible { background: #047857; }
+    .share-status { min-height: 18px; margin: 8px 0 0 !important; color: #a7f3d0 !important; font-size: 11px !important; }
     .faq { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--border-subtle); }
     .faq details { border-bottom: 1px solid var(--border-subtle); padding: 10px 0; }
     .faq summary { cursor: pointer; font-size: 13px; font-weight: 700; color: #e2e8f0; }
@@ -602,8 +611,8 @@
           </div>
           <div class="book-intro">
             <h1>أهم 1000 كلمة للمحادثات اليومية</h1>
-            <p>وسّع حصيلتك من الكلمات الإنجليزية الشائعة، وخذ خطوة جديدة نحو محادثات يومية أسهل.</p>
-            <span class="price-badge">سعر الكتاب: 100 جنيه</span>
+            <p>طوّر حصيلتك الإنجليزية بـ1000 كلمة شائعة، مرتبة في 10 وحدات من الحياة اليومية. ستجد معنى عربيًا دقيقًا ومثالًا عمليًا مع كل كلمة، لتفهم استخدامها وتقترب من حديث أكثر طبيعية وثقة.</p>
+            <span class="price-badge">تكلفة الكتاب: 100 جنيه</span>
           </div>
           <section class="word-sample" aria-labelledby="word-sample-title">
             <h2 id="word-sample-title">كلمات مختارة من الكتاب</h2>
@@ -622,15 +631,26 @@
           <div class="purchase-steps">
             <h2>طريقة الحصول على كود التفعيل</h2>
             <ol>
-              <li>حوّل <strong>100 جنيه</strong> عبر InstaPay.</li>
+              <li>افتح InstaPay لإتمام التحويل.</li>
               <li>أرسل صورة الإيصال إلى واتساب.</li>
-              <li>بعد مراجعة الدفع، سنرسل لك كود التفعيل.</li>
+              <li>بعد مراجعة التحويل، سنرسل لك كود التفعيل.</li>
+              <li><strong>تكلفة الكتاب: 100 جنيه.</strong></li>
               <li>أدخل الكود هنا واستمتع بالقراءة.</li>
             </ol>
           </div>
           <a id="instapay-direct" class="btn-primary btn-payment payment-link direct-payment" href="https://ipn.eg/S/mostafa.algeldawy42/instapay/3mNtC0" target="_blank" rel="noopener noreferrer" aria-label="فتح رابط الدفع المباشر عبر InstaPay">فتح InstaPay لإتمام التحويل <span aria-hidden="true">↗</span></a>
-          <p class="payment-note">سعر الكتاب 100 جنيه. وبعد التحويل، أرسل لنا صورة الإيصال عبر واتساب، وسنرسل لك كود التفعيل بعد المراجعة.</p>
+          <p class="payment-note">بعد التحويل، أرسل لنا صورة الإيصال عبر واتساب، وسنرسل لك كود التفعيل بعد المراجعة.</p>
           <button type="button" id="instapay-open" class="btn-secondary payment-details-trigger">عرض تفاصيل الدفع أو نسخ عنوان InstaPay</button>
+
+          <section class="share-reward" aria-labelledby="share-reward-title">
+            <h3 id="share-reward-title">خيار مجاني إذا لم يناسبك الشراء الآن</h3>
+            <p>شارك رابط الكتاب مع أصدقائك، ثم أرسل لقطة شاشة للمشاركة عبر واتساب. بعد مراجعتها، ستحصل على كود تفعيل مجاني مدى الحياة.</p>
+            <div class="share-actions">
+              <button type="button" id="share-book-link" class="share-action">مشاركة رابط الكتاب</button>
+              <a class="share-action whatsapp" href="https://wa.me/201278941639?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D8%B4%D8%A7%D8%B1%D9%83%D8%AA%20%D8%B1%D8%A7%D8%A8%D8%B7%20%D8%A7%D9%84%D9%83%D8%AA%D8%A7%D8%A8%20%D9%85%D8%B9%20%D8%A3%D8%B5%D8%AF%D9%82%D8%A7%D8%A6%D9%8A%D8%8C%20%D9%88%D8%A3%D8%B1%D8%B3%D9%84%20%D9%84%D9%83%D9%85%20%D9%84%D9%82%D8%B7%D8%A9%20%D8%B4%D8%A7%D8%B4%D8%A9%20%D9%84%D9%84%D9%85%D8%B4%D8%A7%D8%B1%D9%83%D8%A9%20%D9%84%D8%B7%D9%84%D8%A8%20%D9%83%D9%88%D8%AF%20%D8%AA%D9%81%D8%B9%D9%8A%D9%84%20%D9%85%D8%AC%D8%A7%D9%86%D9%8A%20%D9%85%D8%AF%D9%89%20%D8%A7%D9%84%D8%AD%D9%8A%D8%A7%D8%A9." target="_blank" rel="noopener noreferrer">إرسال لقطة الشاشة عبر واتساب</a>
+            </div>
+            <p id="share-status" class="share-status" role="status" aria-live="polite"></p>
+          </section>
 
           <div class="activation-box">
             <h2>هل لديك كود تفعيل؟</h2>
@@ -1047,6 +1067,28 @@
       button.addEventListener("click", () => {
         pronounceText(button.dataset.pronounce, document.getElementById("sample-speech-status"));
       });
+    });
+
+    document.getElementById("share-book-link").addEventListener("click", async () => {
+      const shareUrl = "https://mostafaalgeldawy42-svg.github.io/pdf-reader/";
+      const shareData = {
+        title: "أهم 1000 كلمة للمحادثات اليومية",
+        text: "كتاب لتعلّم كلمات إنجليزية شائعة للمحادثات اليومية.",
+        url: shareUrl
+      };
+      const shareStatus = document.getElementById("share-status");
+      try {
+        if (navigator.share) {
+          await navigator.share(shareData);
+          shareStatus.textContent = "تم فتح المشاركة. بعد إرسال الرابط، أرسل لقطة الشاشة عبر واتساب.";
+          return;
+        }
+        await navigator.clipboard.writeText(shareUrl);
+        shareStatus.textContent = "نسخنا الرابط لك. أرسله لأصدقائك، ثم أرسل لقطة الشاشة عبر واتساب.";
+      } catch (error) {
+        if (error?.name === "AbortError") return;
+        shareStatus.textContent = `انسخ هذا الرابط وشاركه مع أصدقائك: ${shareUrl}`;
+      }
     });
 
     function goToPage(num) {
