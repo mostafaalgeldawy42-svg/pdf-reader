@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>عارض الكتاب - قراءة فقط</title>
+  <title>أهم 1000 كلمة للمحادثات اليومية | عارض الكتاب</title>
+  <meta name="description" content="كتاب أهم 1000 كلمة للمحادثات اليومية لتعلّم الإنجليزية. السعر 100 جنيه، والتفعيل بعد إرسال صورة الدفع عبر واتساب." />
+  <meta property="og:title" content="أهم 1000 كلمة للمحادثات اليومية" />
+  <meta property="og:description" content="وسّع مفرداتك الإنجليزية للكلام اليومي. سعر الكتاب 100 جنيه، مع تفعيل عبر واتساب بعد الدفع." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -50,7 +53,7 @@
 
     .activation-card {
       width: 100%;
-      max-width: 440px;
+      max-width: 540px;
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       border-radius: 18px;
@@ -84,6 +87,80 @@
       color: var(--text-secondary);
       line-height: 1.7;
     }
+
+    .book-intro {
+      margin: 0 0 20px;
+      padding: 18px;
+      border: 1px solid rgba(96, 165, 250, 0.24);
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.12), rgba(16, 185, 129, 0.06));
+    }
+    .book-intro h1 { margin-bottom: 8px; font-size: 24px; line-height: 1.5; }
+    .book-intro p { margin: 0; }
+    .book-cover {
+      position: relative;
+      overflow: hidden;
+      margin: 0 0 18px;
+      padding: 24px 20px;
+      min-height: 150px;
+      border: 1px solid rgba(96, 165, 250, 0.28);
+      border-radius: 14px;
+      background: linear-gradient(125deg, #142b52, #172554 58%, #065f46);
+      text-align: center;
+    }
+    .book-cover::before, .book-cover::after {
+      content: "";
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .book-cover::before { top: -90px; right: -35px; }
+    .book-cover::after { bottom: -110px; left: -35px; }
+    .book-cover small { color: #bfdbfe; font-weight: 700; }
+    .book-cover strong { display: block; margin: 8px 0 4px; font-size: 21px; line-height: 1.5; }
+    .book-cover span { color: #a7f3d0; font-size: 14px; }
+    .word-sample {
+      margin: 18px 0;
+      padding: 14px 16px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      background: var(--bg-main);
+    }
+    .word-sample h2, .faq h2 { margin: 0 0 8px; font-size: 16px; }
+    .word-sample p { margin: 0 0 10px; font-size: 12px; }
+    .word-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .word-item { padding: 8px 10px; border-radius: 8px; background: var(--bg-elevated); font-size: 13px; }
+    .word-item strong { direction: ltr; display: inline-block; color: #93c5fd; }
+    .faq { margin: 18px 0; }
+    .faq details { border-bottom: 1px solid var(--border-subtle); padding: 10px 0; }
+    .faq summary { cursor: pointer; font-size: 13px; font-weight: 700; color: #e2e8f0; }
+    .faq details p { margin: 7px 0 0; font-size: 13px; line-height: 1.8; }
+    .support-link { display: inline-block; margin-top: 8px; }
+    .price-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 14px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .purchase-steps {
+      margin: 18px 0;
+      padding: 14px 18px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      background: var(--bg-main);
+    }
+    .purchase-steps h2 { margin: 0 0 8px; font-size: 16px; }
+    .purchase-steps ol { margin: 0; padding-right: 22px; color: #cbd5e1; font-size: 13px; line-height: 1.9; }
+    .purchase-steps strong { color: #f8fafc; }
 
     .contact-line {
       margin: 16px 0 0 !important;
@@ -321,14 +398,14 @@
     .word-audio-marker {
       position: absolute;
       z-index: 2;
-      width: 16px;
-      height: 16px;
+      width: 22px;
+      height: 22px;
       padding: 0;
       border: 1px solid rgba(37, 99, 235, 0.8);
-      border-radius: 5px;
+      border-radius: 7px;
       background: rgba(15, 23, 42, 0.88);
       color: #fff;
-      font: 10px/14px Arial, sans-serif;
+      font: 12px/20px Arial, sans-serif;
       text-align: center;
       cursor: pointer;
       pointer-events: auto;
@@ -424,8 +501,54 @@
           <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
         </svg>
       </div>
-      <h1>تفعيل الوصول إلى الكتاب</h1>
-      <p>أدخل كود التفعيل الخاص بك لفتح نسخة القراءة المحمية.</p>
+      <div class="book-cover" role="img" aria-label="تصميم تعريفي لكتاب أهم 1000 كلمة للمحادثات اليومية">
+        <small>دليلك للمفردات اليومية</small>
+        <strong>أهم 1000 كلمة<br />للمحادثات اليومية</strong>
+        <span>English • Everyday Words</span>
+      </div>
+      <div class="book-intro">
+        <h1>أهم 1000 كلمة للمحادثات اليومية</h1>
+        <p>كتاب يساعد المهتمين بتعلّم اللغة الإنجليزية على توسيع مفرداتهم بكلمات للمحادثات اليومية.</p>
+        <span class="price-badge">السعر: 100 جنيه</span>
+      </div>
+
+      <div class="purchase-steps">
+        <h2>طريقة الشراء والتفعيل</h2>
+        <ol>
+          <li>ادفع <strong>100 جنيه</strong> عبر InstaPay.</li>
+          <li>أرسل <strong>صورة تأكيد الدفع</strong> إلى واتساب.</li>
+          <li>سيصلك كود التفعيل؛ أدخله هنا لفتح الكتاب.</li>
+        </ol>
+      </div>
+
+      <section class="word-sample" aria-labelledby="word-sample-title">
+        <h2 id="word-sample-title">أمثلة توضيحية</h2>
+        <p>أمثلة عامة للتوضيح فقط، وليست معاينة لصفحات الكتاب:</p>
+        <div class="word-grid">
+          <div class="word-item"><strong lang="en">Hello</strong> — مرحبًا</div>
+          <div class="word-item"><strong lang="en">Please</strong> — من فضلك</div>
+          <div class="word-item"><strong lang="en">Thank you</strong> — شكرًا</div>
+          <div class="word-item"><strong lang="en">Where?</strong> — أين؟</div>
+        </div>
+      </section>
+
+      <section class="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">أسئلة شائعة</h2>
+        <details>
+          <summary>كيف أستلم كود التفعيل؟</summary>
+          <p>بعد تحويل 100 جنيه عبر InstaPay، أرسل صورة تأكيد الدفع إلى واتساب. سيُرسل إليك كود التفعيل بعد مراجعة الدفع.</p>
+        </details>
+        <details>
+          <summary>هل أستطيع فتح الكتاب من الهاتف؟</summary>
+          <p>نعم، يمكنك فتح صفحة القراءة من الهاتف، وتكبير الصفحات أو ملاءمتها لعرض الشاشة.</p>
+        </details>
+        <details>
+          <summary>ماذا أفعل إذا لم يصلني كود التفعيل أو لم يعمل؟</summary>
+          <p>راسلنا على واتساب وأرسل صورة الدفع واذكر أن الكود لم يصلك أو لم يعمل، وسنساعدك.</p>
+        </details>
+      </section>
+
+      <p>اشتريت الكتاب بالفعل؟ أدخل كود التفعيل لفتح نسخة القراءة المحمية.</p>
 
       <form id="activation-form">
         <div class="field-group">
@@ -434,10 +557,10 @@
         </div>
 
         <button type="submit" id="submit-btn" class="btn-primary">تفعيل وفتح الكتاب</button>
-        <button type="button" id="instapay-open" class="btn-secondary">شراء الكتاب عبر InstaPay</button>
+        <button type="button" id="instapay-open" class="btn-secondary">عرض بيانات الدفع عبر InstaPay</button>
         <div id="error-msg" role="status" aria-live="polite"></div>
       </form>
-      <p class="contact-line">للتواصل: <a href="tel:+201278941639" dir="ltr">01278941639</a> · <a href="https://wa.me/201278941639" target="_blank" rel="noopener noreferrer">واتساب</a></p>
+      <p class="contact-line">للتواصل والدعم: <a href="tel:+201278941639" dir="ltr">01278941639</a> · <a href="https://wa.me/201278941639" target="_blank" rel="noopener noreferrer">راسلنا على واتساب</a></p>
     </div>
   </section>
 
@@ -497,17 +620,14 @@
 
   <dialog id="payment-dialog" class="payment-dialog" aria-labelledby="payment-title">
     <h2 id="payment-title">الدفع عبر InstaPay</h2>
-    <p>حوّل المبلغ إلى عنوان الدفع الظاهر، ثم أدخل رقم العملية لإرسال بلاغ للمراجعة اليدوية.</p>
+    <p>حوّل <strong>100 جنيه</strong> عبر InstaPay، ثم أرسل صورة تأكيد الدفع على واتساب لاستلام كود التفعيل.</p>
     <div class="payment-details">
       <div class="payment-row"><span>المبلغ:</span><strong id="payment-amount"></strong></div>
-      <div class="payment-row"><span>رقم الطلب:</span><strong id="payment-order"></strong></div>
       <div class="payment-row"><span>عنوان InstaPay:</span><strong id="payment-ipa" class="payment-ipa"></strong></div>
     </div>
     <a id="instapay-link" class="btn-primary payment-link" href="#" target="_blank" rel="noopener noreferrer">افتح InstaPay لإتمام التحويل</a>
     <button type="button" id="copy-ipa" class="btn-secondary">نسخ عنوان الدفع</button>
-    <label for="transaction-reference">رقم العملية في إيصال InstaPay</label>
-    <input id="transaction-reference" type="text" maxlength="80" autocomplete="off" placeholder="أدخل رقم العملية" />
-    <button type="button" id="report-payment" class="btn-primary">تجهيز بلاغ الدفع</button>
+    <a id="whatsapp-payment" class="btn-secondary payment-link" href="https://wa.me/201278941639?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D8%A3%D8%B1%D8%B3%D9%84%20%D9%84%D9%8A%20%D9%83%D9%88%D8%AF%20%D8%AA%D9%81%D8%B9%D9%8A%D9%84%20%D9%83%D8%AA%D8%A7%D8%A8%20%D8%A3%D9%87%D9%85%201000%20%D9%83%D9%84%D9%85%D8%A9%20%D9%84%D9%84%D9%85%D8%AD%D8%A7%D8%AF%D8%AB%D8%A7%D8%AA%20%D8%A7%D9%84%D9%8A%D9%88%D9%85%D9%8A%D8%A9.%20%D8%B3%D8%A3%D8%B1%D9%81%D9%82%20%D8%B5%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D8%AF%D9%81%D8%B9." target="_blank" rel="noopener noreferrer">إرسال صورة الدفع عبر واتساب</a>
     <p id="payment-status" role="status" aria-live="polite"></p>
     <button type="button" id="payment-close" class="btn-secondary">إغلاق</button>
   </dialog>
@@ -539,7 +659,6 @@
     const errorMsg = document.getElementById("error-msg");
     const paymentDialog = document.getElementById("payment-dialog");
     const paymentStatus = document.getElementById("payment-status");
-    let currentPaymentOrder = "";
     const logoutBtn = document.getElementById("logout-btn");
     const viewerArea = document.getElementById("viewer-area");
     const loadingStatus = document.getElementById("loading-status");
@@ -675,40 +794,93 @@
       wordAudioLayer.replaceChildren();
       wordAudioLayer.style.width = `${viewport.width}px`;
       wordAudioLayer.style.height = `${viewport.height}px`;
+
+      const lines = [];
       for (const item of textContent.items) {
         if (!item.str) continue;
-        const matches = [...item.str.matchAll(/[A-Za-z]+(?:['’][A-Za-z]+)*/g)];
-        if (!matches.length) continue;
         const tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
         const angle = Math.atan2(tx[1], tx[0]);
         const fontHeight = Math.max(9, Math.hypot(tx[2], tx[3]));
         const runWidth = item.width * viewport.scale;
-        for (const match of matches) {
-          const charIndex = match.index + match[0].length / 2;
-          const x = tx[4] + charIndex / item.str.length * runWidth * Math.cos(angle);
-          const y = tx[5] + charIndex / item.str.length * runWidth * Math.sin(angle);
+        const run = {
+          text: item.str.trim(),
+          x: tx[4],
+          y: tx[5],
+          right: tx[4] + runWidth * Math.cos(angle),
+          fontHeight,
+          angle
+        };
+        let line = lines.find((candidate) =>
+          Math.abs(candidate.y - run.y) <= Math.max(4, Math.min(candidate.fontHeight, run.fontHeight) * 0.45) &&
+          Math.abs(candidate.angle - run.angle) < 0.08
+        );
+        if (!line) {
+          line = { y: run.y, fontHeight: run.fontHeight, angle: run.angle, runs: [] };
+          lines.push(line);
+        }
+        line.runs.push(run);
+      }
+
+      const orderedLines = lines.map((line) => {
+        line.runs.sort((a, b) => a.x - b.x);
+        line.text = line.runs.map((run) => run.text).join(" ").replace(/\s+/g, " ").trim();
+        line.left = Math.min(...line.runs.map((run) => Math.min(run.x, run.right)));
+        line.top = line.y - line.fontHeight;
+        line.numbered = /^\s*[0-9٠-٩۰-۹]{1,4}[.)-]?\s/.test(line.text) ||
+          line.runs.some((run) => /^[0-9٠-٩۰-۹]{1,4}[.)-]?$/.test(run.text));
+        return line;
+      }).sort((a, b) => b.y - a.y);
+
+      let sentenceText = "";
+      let sentenceLine = null;
+      let previousLine = null;
+      const flushSentence = () => {
+        if (!sentenceText.trim() || !sentenceLine) return;
+        const parts = sentenceLine.numbered
+          ? sentenceText.split(/(?:^|\s)[0-9٠-٩۰-۹]{1,4}[.)-]?(?=\s|$)/).filter((part) => part.trim())
+          : (sentenceText.match(/[^.!?]+[.!?]?/g) || [sentenceText]);
+        parts.forEach((part, index) => {
+          const spokenText = [...part.matchAll(/[A-Za-z]+(?:['’][A-Za-z]+)*/g)]
+            .map((match) => match[0]).join(" ");
+          if (!spokenText) return;
           const marker = document.createElement("button");
           marker.type = "button";
           marker.className = "word-audio-marker";
           marker.textContent = "🔊";
-          marker.title = `انطق ${match[0]}`;
-          marker.setAttribute("aria-label", `انطق كلمة ${match[0]}`);
-          marker.style.left = `${Math.max(0, Math.min(viewport.width - 16, x - 8))}px`;
-          marker.style.top = `${Math.max(0, Math.min(viewport.height - 16, y - fontHeight - 11))}px`;
-          marker.addEventListener("click", () => pronounceWord(match[0]));
+          marker.title = `انطق: ${spokenText}`;
+          marker.setAttribute("aria-label", `انطق الكلمة أو الجملة: ${spokenText}`);
+          marker.style.left = `${Math.max(0, Math.min(viewport.width - 22, sentenceLine.left - 24))}px`;
+          marker.style.top = `${Math.max(0, Math.min(viewport.height - 22, sentenceLine.top - 10 + index * 22))}px`;
+          marker.addEventListener("click", () => pronounceText(spokenText));
           wordAudioLayer.append(marker);
-        }
+        });
+        sentenceText = "";
+        sentenceLine = null;
+      };
+
+      for (const line of orderedLines) {
+        if (sequence !== renderSequence) return;
+        const hasEnglish = /[A-Za-z]/.test(line.text);
+        if (!hasEnglish) continue;
+        const gap = previousLine ? previousLine.y - line.y : 0;
+        const newBlock = !previousLine || gap > Math.max(line.fontHeight, previousLine.fontHeight) * 1.8;
+        if (line.numbered || newBlock || /[.!?]\s*$/.test(sentenceText)) flushSentence();
+        if (!sentenceText) sentenceLine = line;
+        sentenceText += `${sentenceText ? " " : ""}${line.text}`;
+        previousLine = line;
+        if (line.numbered || /[.!?]\s*$/.test(line.text)) flushSentence();
       }
+      flushSentence();
     }
 
-    function pronounceWord(word) {
+    function pronounceText(text) {
       if (!("speechSynthesis" in window)) {
         speechStatus.textContent = "ميزة النطق غير متاحة في هذا المتصفح.";
         return;
       }
-      speechStatus.textContent = `يُنطق الآن: ${word}`;
+      speechStatus.textContent = `يُنطق الآن: ${text}`;
       window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(word);
+      const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = "en-US";
       utterance.rate = 0.85;
       utterance.onend = () => { speechStatus.textContent = ""; };
@@ -835,12 +1007,9 @@
     document.getElementById("fit-width").addEventListener("click", fitToWidth);
 
     document.getElementById("instapay-open").addEventListener("click", () => {
-      currentPaymentOrder = `BOOK-${Date.now().toString(36).toUpperCase()}`;
       document.getElementById("payment-amount").textContent = `${BOOK_PRICE_EGP} جنيه مصري`;
-      document.getElementById("payment-order").textContent = currentPaymentOrder;
       document.getElementById("payment-ipa").textContent = INSTAPAY_IPA;
       document.getElementById("instapay-link").href = INSTAPAY_PAYMENT_LINK;
-      document.getElementById("transaction-reference").value = "";
       paymentStatus.textContent = isPaymentConfigured()
         ? ""
         : "إعداد مطلوب قبل الاستخدام: عدّل السعر وعنوان InstaPay داخل الكود.";
@@ -857,25 +1026,6 @@
         paymentStatus.textContent = "تم نسخ عنوان InstaPay.";
       } catch (_) {
         paymentStatus.textContent = "انسخ العنوان يدويًا: " + INSTAPAY_IPA;
-      }
-    });
-
-    document.getElementById("report-payment").addEventListener("click", async () => {
-      if (!isPaymentConfigured()) {
-        paymentStatus.textContent = "عدّل السعر وعنوان InstaPay في إعدادات الكود أولًا.";
-        return;
-      }
-      const reference = document.getElementById("transaction-reference").value.trim();
-      if (!reference) {
-        paymentStatus.textContent = "أدخل رقم العملية الموجود في إيصال التحويل.";
-        return;
-      }
-      const report = `بلاغ دفع كتاب\nرقم الطلب: ${currentPaymentOrder}\nالمبلغ: ${BOOK_PRICE_EGP} جنيه\nرقم العملية: ${reference}`;
-      try {
-        await navigator.clipboard.writeText(report);
-        paymentStatus.textContent = "نُسخت بيانات البلاغ. أرسلها للبائع لمراجعة التحويل؛ لن يُفتح الكتاب قبل تأكيد الاستلام.";
-      } catch (_) {
-        paymentStatus.textContent = report + " — أرسل هذه البيانات للبائع لمراجعة التحويل.";
       }
     });
 
