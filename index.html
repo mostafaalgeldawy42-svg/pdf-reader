@@ -85,6 +85,14 @@
       line-height: 1.7;
     }
 
+    .contact-line {
+      margin: 16px 0 0 !important;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 13px !important;
+    }
+    .contact-line a, .toolbar-contact { color: #93c5fd; text-decoration: none; font-weight: 700; }
+
     .btn-secondary {
       width: 100%;
       margin-top: 10px;
@@ -304,27 +312,17 @@
       border-color: var(--accent);
     }
 
-    .dictionary-panel {
-      position: fixed;
-      z-index: 40;
-      top: 88px;
-      right: 16px;
-      width: min(340px, calc(100vw - 32px));
-      max-height: calc(100vh - 104px);
-      overflow: auto;
+    #word-pronunciation-panel {
+      width: min(100%, 1040px);
+      margin-top: 20px;
       padding: 16px;
       border: 1px solid var(--border-subtle);
       border-radius: 14px;
       background: var(--bg-surface);
-      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
     }
-
-    .dictionary-panel[hidden] { display: none; }
-
-    .dictionary-header,
-    .dictionary-header h2 { margin: 0; font-size: 17px; }
-    .dictionary-note { color: var(--text-secondary); font-size: 12px; line-height: 1.6; }
-    .dictionary-search {
+    #word-pronunciation-panel h2 { margin: 0 0 8px; font-size: 17px; }
+    #word-pronunciation-panel p { margin: 0 0 10px; color: var(--text-secondary); font-size: 12px; line-height: 1.6; }
+    .word-search {
       width: 100%;
       margin: 10px 0;
       padding: 9px 11px;
@@ -410,13 +408,6 @@
       .hide-mobile {
         display: none;
       }
-      .dictionary-panel {
-        top: auto;
-        right: 10px;
-        bottom: 10px;
-        width: calc(100vw - 20px);
-        max-height: 55vh;
-      }
     }
 
     .tool-btn:focus-visible,
@@ -457,7 +448,6 @@
 
       <form id="activation-form">
         <div class="field-group">
-        <div class="field-group">
           <label for="activation-code">كود التفعيل</label>
           <input type="text" id="activation-code" placeholder="أدخل الكود هنا" required />
         </div>
@@ -466,6 +456,7 @@
         <button type="button" id="instapay-open" class="btn-secondary">شراء الكتاب عبر InstaPay</button>
         <div id="error-msg" role="status" aria-live="polite"></div>
       </form>
+      <p class="contact-line">للتواصل: <a href="tel:+201278941639" dir="ltr">01278941639</a> · <a href="https://wa.me/201278941639" target="_blank" rel="noopener noreferrer">واتساب</a></p>
     </div>
   </section>
 
@@ -501,11 +492,11 @@
           <button id="zoom-in" class="tool-btn" type="button" title="تكبير">+</button>
           <button id="fit-width" class="tool-btn" type="button" title="ملاءمة عرض الشاشة">ملاءمة العرض</button>
           <button id="fullscreen-btn" class="tool-btn hide-mobile" type="button" title="ملء الشاشة">ملء الشاشة</button>
-          <button id="dictionary-toggle" class="tool-btn" type="button" aria-expanded="false" aria-controls="dictionary-panel">نطق الكلمات</button>
         </div>
 
         <div class="toolbar-group">
           <button id="logout-btn" class="tool-btn danger" type="button">تغيير الكود</button>
+          <a class="toolbar-contact" href="tel:+201278941639" dir="ltr" aria-label="اتصل بنا على 01278941639">01278941639</a>
         </div>
       </div>
       <div class="progress-track">
@@ -518,19 +509,15 @@
       <div class="page-wrapper" id="page-wrapper">
         <canvas id="pdf-canvas"></canvas>
       </div>
+      <section id="word-pronunciation-panel" aria-label="كلمات الصفحة ونطقها">
+        <h2>كلمات الصفحة</h2>
+        <p>اضغط أيقونة السماعة بجانب أي كلمة لسماع نطقها بالإنجليزية.</p>
+        <input id="word-search" class="word-search" type="search" placeholder="ابحث في كلمات الصفحة" aria-label="ابحث في كلمات الصفحة" />
+        <div id="word-list" class="word-list" aria-live="polite">ستظهر الكلمات هنا بعد تحميل الكتاب.</div>
+        <p id="speech-status" role="status" aria-live="polite"></p>
+      </section>
     </main>
   </section>
-
-  <aside id="dictionary-panel" class="dictionary-panel" aria-label="نطق كلمات الصفحة" hidden>
-    <div class="dictionary-header">
-      <h2>نطق كلمات الصفحة</h2>
-      <button id="dictionary-close" class="tool-btn" type="button" aria-label="إغلاق قائمة الكلمات">إغلاق</button>
-    </div>
-    <p class="dictionary-note">اضغط أيقونة السماعة بجانب الكلمة لسماع نطقها بالإنجليزية.</p>
-    <input id="dictionary-search" class="dictionary-search" type="search" placeholder="ابحث في كلمات الصفحة" aria-label="ابحث في كلمات الصفحة" />
-    <div id="word-list" class="word-list" aria-live="polite">جارٍ استخراج الكلمات...</div>
-    <p id="speech-status" class="dictionary-note" role="status" aria-live="polite"></p>
-  </aside>
 
   <dialog id="payment-dialog" class="payment-dialog" aria-labelledby="payment-title">
     <h2 id="payment-title">الدفع عبر InstaPay</h2>
@@ -584,9 +571,7 @@
     const pageJumpInput = document.getElementById("page-jump");
     const progressFill = document.getElementById("progress-fill");
     const fullscreenBtn = document.getElementById("fullscreen-btn");
-    const dictionaryPanel = document.getElementById("dictionary-panel");
-    const dictionaryToggle = document.getElementById("dictionary-toggle");
-    const dictionarySearch = document.getElementById("dictionary-search");
+    const wordSearch = document.getElementById("word-search");
     const wordList = document.getElementById("word-list");
     const speechStatus = document.getElementById("speech-status");
 
@@ -724,7 +709,7 @@
     }
 
     function renderWordList(words) {
-      const query = dictionarySearch.value.trim().toLowerCase();
+      const query = wordSearch.value.trim().toLowerCase();
       const filtered = words.filter((word) => word.toLowerCase().includes(query));
       wordList.replaceChildren();
       if (!filtered.length) {
@@ -931,16 +916,7 @@
 
     document.getElementById("payment-close").addEventListener("click", () => paymentDialog.close());
 
-    dictionaryToggle.addEventListener("click", () => {
-      dictionaryPanel.hidden = !dictionaryPanel.hidden;
-      dictionaryToggle.setAttribute("aria-expanded", String(!dictionaryPanel.hidden));
-      if (!dictionaryPanel.hidden) dictionarySearch.focus();
-    });
-    document.getElementById("dictionary-close").addEventListener("click", () => {
-      dictionaryPanel.hidden = true;
-      dictionaryToggle.setAttribute("aria-expanded", "false");
-    });
-    dictionarySearch.addEventListener("input", () => renderWordList(pageWords));
+    wordSearch.addEventListener("input", () => renderWordList(pageWords));
 
     (async function restoreSession() {
       const savedSession = localStorage.getItem(STORAGE_KEY);
