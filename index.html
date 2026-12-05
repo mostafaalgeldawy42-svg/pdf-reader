@@ -251,6 +251,68 @@
       border-color: var(--accent);
     }
 
+    .dictionary-panel {
+      position: fixed;
+      z-index: 40;
+      top: 88px;
+      right: 16px;
+      width: min(340px, calc(100vw - 32px));
+      max-height: calc(100vh - 104px);
+      overflow: auto;
+      padding: 16px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      background: var(--bg-surface);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
+    }
+
+    .dictionary-panel[hidden] { display: none; }
+
+    .dictionary-header,
+    .dictionary-result {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .dictionary-header h2 { margin: 0; font-size: 17px; }
+    .dictionary-note { color: var(--text-secondary); font-size: 12px; line-height: 1.6; }
+    .dictionary-search {
+      width: 100%;
+      margin: 10px 0;
+      padding: 9px 11px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      background: var(--bg-main);
+      color: var(--text-primary);
+      font: inherit;
+    }
+
+    .word-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .word-chip {
+      padding: 5px 9px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+    .word-chip:hover, .word-chip[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.2);
+    }
+
+    .dictionary-result {
+      justify-content: flex-start;
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+    }
+    .dictionary-result[hidden] { display: none; }
+    #word-result-text { flex: 1; line-height: 1.6; }
+
     .progress-track {
       width: 100%;
       height: 3px;
@@ -304,6 +366,13 @@
       .hide-mobile {
         display: none;
       }
+      .dictionary-panel {
+        top: auto;
+        right: 10px;
+        bottom: 10px;
+        width: calc(100vw - 20px);
+        max-height: 55vh;
+      }
     }
 
     .tool-btn:focus-visible,
@@ -344,10 +413,6 @@
 
       <form id="activation-form">
         <div class="field-group">
-          <label for="reader-name">الاسم أو رقم القارئ (اختياري للعلامة المائية)</label>
-          <input type="text" id="reader-name" placeholder="مثال: قارئ 01" maxlength="40" />
-        </div>
-
         <div class="field-group">
           <label for="activation-code">كود التفعيل</label>
           <input type="text" id="activation-code" placeholder="أدخل الكود هنا" required />
@@ -391,6 +456,7 @@
           <button id="zoom-in" class="tool-btn" type="button" title="تكبير">+</button>
           <button id="fit-width" class="tool-btn" type="button" title="ملاءمة عرض الشاشة">ملاءمة العرض</button>
           <button id="fullscreen-btn" class="tool-btn hide-mobile" type="button" title="ملء الشاشة">ملء الشاشة</button>
+          <button id="dictionary-toggle" class="tool-btn" type="button" aria-expanded="false" aria-controls="dictionary-panel">قاموس الكلمات</button>
         </div>
 
         <div class="toolbar-group">
@@ -410,6 +476,20 @@
     </main>
   </section>
 
+  <aside id="dictionary-panel" class="dictionary-panel" aria-label="قاموس كلمات الصفحة" hidden>
+    <div class="dictionary-header">
+      <h2>كلمات الصفحة</h2>
+      <button id="dictionary-close" class="tool-btn" type="button" aria-label="إغلاق قاموس الكلمات">إغلاق</button>
+    </div>
+    <p class="dictionary-note">اختر كلمة لمعرفة معناها بالعربية وسماع نطقها بالإنجليزية. تُرسل الكلمة المختارة إلى خدمة MyMemory للترجمة.</p>
+    <input id="dictionary-search" class="dictionary-search" type="search" placeholder="ابحث في كلمات الصفحة" aria-label="ابحث في كلمات الصفحة" />
+    <div id="word-list" class="word-list" aria-live="polite">جارٍ استخراج الكلمات...</div>
+    <div id="dictionary-result" class="dictionary-result" aria-live="polite" hidden>
+      <span id="word-result-text"></span>
+      <button id="speak-word" class="tool-btn" type="button" aria-label="استمع إلى نطق الكلمة">🔊</button>
+    </div>
+  </aside>
+
   <script>
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTUn7Kn0WpfEw8Ah8tIGp3WUp_K0fKOSs5Gno9CEFHzxrVbZfZPD68KNa1-8cspn1ngmxMHCTVMlsYr/pub?gid=0&single=true&output=csv";
 
@@ -424,7 +504,6 @@
     const activationForm = document.getElementById("activation-form");
     const submitBtn = document.getElementById("submit-btn");
     const codeInput = document.getElementById("activation-code");
-    const nameInput = document.getElementById("reader-name");
     const errorMsg = document.getElementById("error-msg");
     const logoutBtn = document.getElementById("logout-btn");
     const viewerArea = document.getElementById("viewer-area");
@@ -433,6 +512,13 @@
     const pageJumpInput = document.getElementById("page-jump");
     const progressFill = document.getElementById("progress-fill");
     const fullscreenBtn = document.getElementById("fullscreen-btn");
+    const dictionaryPanel = document.getElementById("dictionary-panel");
+    const dictionaryToggle = document.getElementById("dictionary-toggle");
+    const dictionarySearch = document.getElementById("dictionary-search");
+    const wordList = document.getElementById("word-list");
+    const dictionaryResult = document.getElementById("dictionary-result");
+    const wordResultText = document.getElementById("word-result-text");
+    const speakWordButton = document.getElementById("speak-word");
 
     const canvas = document.getElementById("pdf-canvas");
     const ctx = canvas.getContext("2d", { alpha: false });
@@ -443,11 +529,15 @@
     let currentRenderTask = null;
     let renderSequence = 0;
     let activeSession = null;
+    let pageWords = [];
+    let selectedWord = "";
+    let translationRequestSequence = 0;
+    const translationCache = new Map();
 
     document.addEventListener("keydown", (event) => {
       if (readerScreen.style.display === "flex" && !event.ctrlKey && !event.metaKey &&
           document.activeElement !== pageJumpInput &&
-          !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) {
+          !["INPUT", "TEXTAREA", "SELECT", "BUTTON"].includes(document.activeElement?.tagName)) {
         if (event.key === "ArrowLeft") goToPage(currentPage + 1);
         if (event.key === "ArrowRight") goToPage(currentPage - 1);
       }
@@ -496,34 +586,6 @@
       })).filter((item) => item.code);
     }
 
-    function drawCanvasWatermark(sessionData, width, height, dpr) {
-      ctx.save();
-      ctx.scale(dpr, dpr);
-      ctx.fillStyle = "rgba(15, 23, 42, 0.12)";
-      ctx.font = "bold 14px Cairo, Tahoma, Arial, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-
-      const label = `${sessionData.readerName} • ${sessionData.code}`;
-      const dateStr = sessionData.activatedAt;
-      const cols = 3;
-      const rows = 4;
-
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const x = ((c + 0.5) / cols) * width;
-          const y = ((r + 0.5) / rows) * height;
-          ctx.save();
-          ctx.translate(x, y);
-          ctx.rotate((-28 * Math.PI) / 180);
-          ctx.fillText(label, 0, -10);
-          ctx.fillText(dateStr, 0, 12);
-          ctx.restore();
-        }
-      }
-      ctx.restore();
-    }
-
     function saveProgress(code, pageNum) {
       try {
         localStorage.setItem(`${STORAGE_KEY}_page_${code}`, String(pageNum));
@@ -561,7 +623,10 @@
         });
         await currentRenderTask.promise;
         if (sequence !== renderSequence) return;
-        drawCanvasWatermark(activeSession, viewport.width, viewport.height, renderDpr);
+        loadPageWords(page, sequence).catch((error) => {
+          console.error("تعذر استخراج كلمات الصفحة:", error);
+          wordList.textContent = "تعذر استخراج الكلمات من هذه الصفحة.";
+        });
         pageJumpInput.value = num;
         document.getElementById("prev-page").disabled = num <= 1;
         document.getElementById("next-page").disabled = num >= pdfDoc.numPages;
@@ -575,6 +640,89 @@
         }
       } finally {
         if (sequence === renderSequence) currentRenderTask = null;
+      }
+    }
+
+    async function loadPageWords(page, sequence) {
+      const textContent = await page.getTextContent();
+      if (sequence !== renderSequence) return;
+      const words = [];
+      const seen = new Set();
+      for (const item of textContent.items) {
+        if (!item.str) continue;
+        const matches = item.str.match(/[A-Za-z]+(?:['’][A-Za-z]+)*/g) || [];
+        for (const word of matches) {
+          const key = word.toLowerCase();
+          if (!seen.has(key)) { seen.add(key); words.push(word); }
+        }
+      }
+      pageWords = words;
+      renderWordList(words);
+    }
+
+    function renderWordList(words) {
+      const query = dictionarySearch.value.trim().toLowerCase();
+      const filtered = words.filter((word) => word.toLowerCase().includes(query));
+      wordList.replaceChildren();
+      if (!filtered.length) {
+        wordList.textContent = words.length ? "لا توجد كلمات مطابقة." : "لم أجد نصًا إنجليزيًا قابلًا للبحث في هذه الصفحة.";
+        return;
+      }
+      const fragment = document.createDocumentFragment();
+      for (const word of filtered) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "word-chip";
+        button.textContent = word;
+        button.setAttribute("aria-pressed", String(word === selectedWord));
+        button.addEventListener("click", () => lookupWord(word));
+        fragment.append(button);
+      }
+      wordList.append(fragment);
+    }
+
+    function pronounceWord(word) {
+      if (!("speechSynthesis" in window)) {
+        wordResultText.textContent = `${word} — ميزة النطق غير متاحة في هذا المتصفح.`;
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(word);
+      utterance.lang = "en-US";
+      utterance.rate = 0.85;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    async function lookupWord(word) {
+      const requestSequence = ++translationRequestSequence;
+      selectedWord = word;
+      renderWordList(pageWords);
+      dictionaryResult.hidden = false;
+      wordResultText.textContent = `${word} — جارٍ جلب الترجمة...`;
+      speakWordButton.onclick = () => pronounceWord(word);
+      pronounceWord(word);
+      try {
+        let translation = translationCache.get(word.toLowerCase());
+        if (!translation) {
+          const params = new URLSearchParams({ q: word, langpair: "en|ar" });
+          const response = await fetch(`https://api.mymemory.translated.net/get?${params}`);
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const data = await response.json();
+          if (data.responseStatus && data.responseStatus !== 200) {
+            throw new Error(data.responseDetails || "رفضت خدمة الترجمة الطلب");
+          }
+          translation = data.responseData?.translatedText;
+          if (!translation) throw new Error("لم تُرجع خدمة الترجمة نتيجة");
+          translationCache.set(word.toLowerCase(), translation);
+        }
+        if (requestSequence === translationRequestSequence) {
+          wordResultText.textContent = `${word} — ${translation}`;
+        }
+      } catch (error) {
+        console.error("تعذرت ترجمة الكلمة:", error);
+        if (requestSequence === translationRequestSequence) {
+          wordResultText.textContent = `${word} — تعذرت الترجمة الآن. حاول مجددًا لاحقًا.`;
+        }
       }
     }
 
@@ -628,7 +776,6 @@
     activationForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const enteredCode = codeInput.value.trim().toUpperCase();
-      const customName = nameInput.value.trim();
 
       submitBtn.disabled = true;
       errorMsg.textContent = "جاري التحقق من الكود...";
@@ -649,9 +796,7 @@
 
         errorMsg.textContent = "";
         const sessionData = {
-          code: matched.code,
-          readerName: customName || matched.reader || "نسخة مفعّلة",
-          activatedAt: new Date().toLocaleDateString("ar-EG")
+          code: matched.code
         };
 
         localStorage.setItem(STORAGE_KEY, JSON.stringify(sessionData));
@@ -699,6 +844,17 @@
     });
 
     document.getElementById("fit-width").addEventListener("click", fitToWidth);
+
+    dictionaryToggle.addEventListener("click", () => {
+      dictionaryPanel.hidden = !dictionaryPanel.hidden;
+      dictionaryToggle.setAttribute("aria-expanded", String(!dictionaryPanel.hidden));
+      if (!dictionaryPanel.hidden) dictionarySearch.focus();
+    });
+    document.getElementById("dictionary-close").addEventListener("click", () => {
+      dictionaryPanel.hidden = true;
+      dictionaryToggle.setAttribute("aria-expanded", "false");
+    });
+    dictionarySearch.addEventListener("input", () => renderWordList(pageWords));
 
     (async function restoreSession() {
       const savedSession = localStorage.getItem(STORAGE_KEY);
