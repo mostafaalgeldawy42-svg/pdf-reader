@@ -53,12 +53,12 @@
 
     .activation-card {
       width: 100%;
-      max-width: 540px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 18px;
-      padding: 32px 28px;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+      max-width: 1080px;
+      background: linear-gradient(160deg, #172033, #111827 72%);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 28px 75px rgba(0, 0, 0, 0.42);
     }
 
     .brand-badge {
@@ -88,21 +88,33 @@
       line-height: 1.7;
     }
 
+    .landing-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.92fr);
+      gap: 24px;
+      align-items: start;
+    }
+    .landing-main, .landing-purchase { display: grid; gap: 16px; min-width: 0; }
+    .landing-purchase { padding: 18px; border: 1px solid var(--border-subtle); border-radius: 18px; background: rgba(15, 23, 42, 0.48); }
+    .activation-box { margin-top: 6px; padding: 16px; border: 1px solid var(--border-subtle); border-radius: 13px; background: var(--bg-surface); }
+    .activation-box h2 { margin: 0 0 4px; font-size: 17px; }
+    .activation-box p { margin: 0 0 12px; font-size: 13px; }
+
     .book-intro {
-      margin: 0 0 20px;
+      margin: 0;
       padding: 18px;
       border: 1px solid rgba(96, 165, 250, 0.24);
       border-radius: 14px;
       background: linear-gradient(135deg, rgba(59, 130, 246, 0.12), rgba(16, 185, 129, 0.06));
     }
-    .book-intro h1 { margin-bottom: 8px; font-size: 24px; line-height: 1.5; }
+    .book-intro h1 { margin-bottom: 8px; font-size: 27px; line-height: 1.5; }
     .book-intro p { margin: 0; }
     .book-cover {
       position: relative;
       overflow: hidden;
-      margin: 0 0 18px;
-      padding: 24px 20px;
-      min-height: 150px;
+      margin: 0;
+      padding: 28px 22px;
+      min-height: 190px;
       border: 1px solid rgba(96, 165, 250, 0.28);
       border-radius: 14px;
       background: linear-gradient(125deg, #142b52, #172554 58%, #065f46);
@@ -123,7 +135,7 @@
     .book-cover strong { display: block; margin: 8px 0 4px; font-size: 21px; line-height: 1.5; }
     .book-cover span { color: #a7f3d0; font-size: 14px; }
     .word-sample {
-      margin: 18px 0;
+      margin: 0;
       padding: 14px 16px;
       border: 1px solid var(--border-subtle);
       border-radius: 12px;
@@ -151,14 +163,17 @@
     .sample-audio:hover, .sample-audio:focus-visible { background: var(--accent); color: #fff; }
     .sample-speech-status { min-height: 18px; margin: 8px 0 0 !important; color: #a7f3d0 !important; }
     .btn-payment {
-      margin: 0 0 8px;
+      margin: 0;
       border-color: rgba(52, 211, 153, 0.55);
       background: linear-gradient(135deg, #047857, #059669);
       color: #fff;
       box-shadow: 0 8px 24px rgba(5, 150, 105, 0.22);
     }
-    .btn-payment:hover { background: linear-gradient(135deg, #059669, #10b981); }
-    .faq { margin: 18px 0; }
+    .btn-payment:hover { background: linear-gradient(135deg, #059669, #10b981); transform: translateY(-1px); }
+    .direct-payment { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 58px; font-size: 16px; text-decoration: none; }
+    .payment-note { margin: -8px 0 0 !important; color: #b6c5d7 !important; font-size: 12px !important; text-align: center; }
+    .payment-details-trigger { margin: -4px 0 8px; font-size: 12px; }
+    .faq { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--border-subtle); }
     .faq details { border-bottom: 1px solid var(--border-subtle); padding: 10px 0; }
     .faq summary { cursor: pointer; font-size: 13px; font-weight: 700; color: #e2e8f0; }
     .faq details p { margin: 7px 0 0; font-size: 13px; line-height: 1.8; }
@@ -176,14 +191,15 @@
       font-weight: 700;
     }
     .purchase-steps {
-      margin: 18px 0;
-      padding: 14px 18px;
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      background: var(--bg-main);
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
     }
-    .purchase-steps h2 { margin: 0 0 8px; font-size: 16px; }
-    .purchase-steps ol { margin: 0; padding-right: 22px; color: #cbd5e1; font-size: 13px; line-height: 1.9; }
+    .purchase-steps h2 { margin: 0 0 10px; font-size: 18px; }
+    .purchase-steps ol { display: grid; gap: 9px; margin: 0; padding-right: 26px; color: #cbd5e1; font-size: 13px; line-height: 1.8; }
+    .purchase-steps li { padding-right: 3px; }
     .purchase-steps strong { color: #f8fafc; }
 
     .contact-line {
@@ -515,6 +531,13 @@
     }
 
     @media (max-width: 640px) {
+      .activation-card { padding: 18px 16px; border-radius: 18px; }
+      .landing-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+      .landing-purchase { padding: 15px; }
+      .book-cover { min-height: 160px; padding: 22px 16px; }
+      .book-intro h1 { font-size: 22px; }
+      .word-grid { grid-template-columns: minmax(0, 1fr); }
+      .direct-payment { min-height: 54px; font-size: 14px; }
       .toolbar {
         justify-content: center;
         padding: 8px 10px;
@@ -565,67 +588,76 @@
           <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
         </svg>
       </div>
-      <div class="book-cover" role="img" aria-label="تصميم تعريفي لكتاب أهم 1000 كلمة للمحادثات اليومية">
-        <small>دليلك للمفردات اليومية</small>
-        <strong>أهم 1000 كلمة<br />للمحادثات اليومية</strong>
-        <span>English • Everyday Words</span>
-      </div>
-      <div class="book-intro">
-        <h1>أهم 1000 كلمة للمحادثات اليومية</h1>
-        <p>كتاب يساعد المهتمين بتعلّم اللغة الإنجليزية على توسيع مفرداتهم بكلمات للمحادثات اليومية.</p>
-        <span class="price-badge">السعر: 100 جنيه</span>
-      </div>
-
-      <div class="purchase-steps">
-        <h2>طريقة الشراء والتفعيل</h2>
-        <ol>
-          <li>ادفع <strong>100 جنيه</strong> عبر InstaPay.</li>
-          <li>أرسل <strong>صورة تأكيد الدفع</strong> إلى واتساب.</li>
-          <li>سيصلك كود التفعيل؛ أدخله هنا لفتح الكتاب.</li>
-        </ol>
-      </div>
-      <button type="button" id="instapay-open" class="btn-secondary btn-payment">شراء الكتاب الآن — 100 جنيه عبر InstaPay</button>
-
-      <section class="word-sample" aria-labelledby="word-sample-title">
-        <h2 id="word-sample-title">كلمات مختارة من الكتاب</h2>
-        <p>اضغط زر النطق بجوار أي كلمة للاستماع إليها:</p>
-        <div class="word-grid">
-          <div class="word-item"><span><strong lang="en">Achieve</strong> — يحقق</span><button class="sample-audio" type="button" data-pronounce="Achieve" aria-label="استمع إلى نطق Achieve">🔊 <span>اسمع</span></button></div>
-          <div class="word-item"><span><strong lang="en">Opportunity</strong> — فرصة</span><button class="sample-audio" type="button" data-pronounce="Opportunity" aria-label="استمع إلى نطق Opportunity">🔊 <span>اسمع</span></button></div>
-          <div class="word-item"><span><strong lang="en">Negotiate</strong> — يتفاوض</span><button class="sample-audio" type="button" data-pronounce="Negotiate" aria-label="استمع إلى نطق Negotiate">🔊 <span>اسمع</span></button></div>
-          <div class="word-item"><span><strong lang="en">Reliable</strong> — موثوق</span><button class="sample-audio" type="button" data-pronounce="Reliable" aria-label="استمع إلى نطق Reliable">🔊 <span>اسمع</span></button></div>
+      <div class="landing-grid">
+        <div class="landing-main">
+          <div class="book-cover" role="img" aria-label="تصميم تعريفي لكتاب المفردات الإنجليزية اليومية">
+            <small>دليل المفردات الإنجليزية</small>
+            <strong>1000<br />Everyday Words</strong>
+            <span>للمحادثات اليومية</span>
+          </div>
+          <div class="book-intro">
+            <h1>أهم 1000 كلمة للمحادثات اليومية</h1>
+            <p>وسّع حصيلتك من الكلمات الإنجليزية الشائعة، وخذ خطوة جديدة نحو محادثات يومية أسهل.</p>
+            <span class="price-badge">سعر الكتاب: 100 جنيه</span>
+          </div>
+          <section class="word-sample" aria-labelledby="word-sample-title">
+            <h2 id="word-sample-title">كلمات مختارة من الكتاب</h2>
+            <p>اضغط على «اسمع» لتتعرف إلى نطق كل كلمة:</p>
+            <div class="word-grid">
+              <div class="word-item"><span><strong lang="en">Achieve</strong> — يحقق</span><button class="sample-audio" type="button" data-pronounce="Achieve" aria-label="استمع إلى نطق Achieve">🔊 <span>اسمع</span></button></div>
+              <div class="word-item"><span><strong lang="en">Opportunity</strong> — فرصة</span><button class="sample-audio" type="button" data-pronounce="Opportunity" aria-label="استمع إلى نطق Opportunity">🔊 <span>اسمع</span></button></div>
+              <div class="word-item"><span><strong lang="en">Negotiate</strong> — يتفاوض</span><button class="sample-audio" type="button" data-pronounce="Negotiate" aria-label="استمع إلى نطق Negotiate">🔊 <span>اسمع</span></button></div>
+              <div class="word-item"><span><strong lang="en">Reliable</strong> — موثوق</span><button class="sample-audio" type="button" data-pronounce="Reliable" aria-label="استمع إلى نطق Reliable">🔊 <span>اسمع</span></button></div>
+            </div>
+            <p id="sample-speech-status" class="sample-speech-status" role="status" aria-live="polite"></p>
+          </section>
         </div>
-        <p id="sample-speech-status" class="sample-speech-status" role="status" aria-live="polite"></p>
-      </section>
+
+        <div class="landing-purchase">
+          <div class="purchase-steps">
+            <h2>خطوات بسيطة للحصول على الكتاب</h2>
+            <ol>
+              <li>حوّل <strong>100 جنيه</strong> عبر InstaPay.</li>
+              <li>أرسل صورة الإيصال إلى واتساب.</li>
+              <li>بعد مراجعة الدفع، سنرسل لك كود التفعيل.</li>
+              <li>أدخل الكود هنا واستمتع بالقراءة.</li>
+            </ol>
+          </div>
+          <a id="instapay-direct" class="btn-primary btn-payment payment-link direct-payment" href="https://ipn.eg/S/mostafa.algeldawy42/instapay/3mNtC0" target="_blank" rel="noopener noreferrer">ادفع الآن عبر InstaPay <span>100 جنيه</span></a>
+          <p class="payment-note">بعد الدفع، أرسل صورة الإيصال على واتساب لنساعدك في التفعيل.</p>
+          <button type="button" id="instapay-open" class="btn-secondary payment-details-trigger">عرض تفاصيل الدفع أو نسخ عنوان InstaPay</button>
+
+          <div class="activation-box">
+            <h2>هل لديك كود تفعيل؟</h2>
+            <p>أدخله هنا لفتح الكتاب. وإذا واجهت أي مشكلة، يسعدنا مساعدتك.</p>
+            <form id="activation-form">
+              <div class="field-group">
+                <label for="activation-code">كود التفعيل</label>
+                <input type="text" id="activation-code" placeholder="اكتب كود التفعيل هنا" required />
+              </div>
+              <button type="submit" id="submit-btn" class="btn-primary">افتح الكتاب</button>
+              <div id="error-msg" role="status" aria-live="polite"></div>
+            </form>
+          </div>
+        </div>
+      </div>
 
       <section class="faq" aria-labelledby="faq-title">
-        <h2 id="faq-title">أسئلة شائعة</h2>
+        <h2 id="faq-title">لو عندك سؤال</h2>
         <details>
-          <summary>كيف أستلم كود التفعيل؟</summary>
-          <p>بعد تحويل 100 جنيه عبر InstaPay، أرسل صورة تأكيد الدفع إلى واتساب. سيُرسل إليك كود التفعيل بعد مراجعة الدفع.</p>
+          <summary>كيف يصلني كود التفعيل؟</summary>
+          <p>بعد تحويل 100 جنيه عبر InstaPay، أرسل صورة الإيصال إلى واتساب. نراجع الدفع ثم نرسل لك الكود.</p>
         </details>
         <details>
-          <summary>هل أستطيع فتح الكتاب من الهاتف؟</summary>
-          <p>نعم، يمكنك فتح صفحة القراءة من الهاتف، وتكبير الصفحات أو ملاءمتها لعرض الشاشة.</p>
+          <summary>هل يمكنني القراءة من الهاتف؟</summary>
+          <p>نعم، يمكنك فتح الكتاب من الهاتف وتكبير الصفحات حسب راحتك.</p>
         </details>
         <details>
-          <summary>ماذا أفعل إذا لم يصلني كود التفعيل أو لم يعمل؟</summary>
-          <p>راسلنا على واتساب وأرسل صورة الدفع واذكر أن الكود لم يصلك أو لم يعمل، وسنساعدك.</p>
+          <summary>أحتاج مساعدة في التفعيل</summary>
+          <p>راسلنا على واتساب، وسنساعدك خطوة بخطوة.</p>
         </details>
       </section>
-
-      <p>اشتريت الكتاب بالفعل؟ أدخل كود التفعيل لفتح نسخة القراءة المحمية.</p>
-
-      <form id="activation-form">
-        <div class="field-group">
-          <label for="activation-code">كود التفعيل</label>
-          <input type="text" id="activation-code" placeholder="أدخل الكود هنا" required />
-        </div>
-
-        <button type="submit" id="submit-btn" class="btn-primary">تفعيل وفتح الكتاب</button>
-        <div id="error-msg" role="status" aria-live="polite"></div>
-      </form>
-      <p class="contact-line">للتواصل والدعم: <a href="tel:+201278941639" dir="ltr">01278941639</a> · <a href="https://wa.me/201278941639" target="_blank" rel="noopener noreferrer">راسلنا على واتساب</a></p>
+      <p class="contact-line">للدعم: <a href="tel:+201278941639" dir="ltr">01278941639</a> · <a href="https://wa.me/201278941639" target="_blank" rel="noopener noreferrer">تواصل معنا على واتساب</a></p>
     </div>
   </section>
 
