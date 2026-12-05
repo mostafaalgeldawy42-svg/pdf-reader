@@ -464,10 +464,10 @@
       background: rgba(16, 185, 129, 0.1);
       box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.12);
     }
-    .audio-entry-top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .audio-entry-top { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-bottom: 10px; direction: ltr; }
     .audio-entry-number { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 28px; padding: 0 7px; border-radius: 8px; background: rgba(59, 130, 246, 0.14); color: #bfdbfe; font-size: 11px; }
     .audio-entry-word { color: #bfdbfe; font-size: 17px; }
-    .audio-entry-meaning { margin-inline-start: auto; padding: 4px 9px; border-radius: 8px; background: rgba(16, 185, 129, 0.12); color: #a7f3d0; font-size: 14px; font-weight: 700; }
+    .audio-entry-meaning { padding: 4px 9px; border-radius: 8px; background: rgba(16, 185, 129, 0.12); color: #a7f3d0; font-size: 14px; font-weight: 700; line-height: 1.8; text-align: right; unicode-bidi: isolate; }
     .audio-entry-example { margin: 0 0 12px; color: #e2e8f0; font-size: 14px; line-height: 1.8; }
     .audio-entry-actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .audio-action {
@@ -855,7 +855,8 @@
           text: item.str.trim(),
           x: tx[4],
           y: tx[5],
-          xRatio: tx[4] / viewport.width
+          xRatio: tx[4] / viewport.width,
+          order: positionedItems.length
         });
       }
 
@@ -889,8 +890,11 @@
 
         const word = cleanEnglish(textForRow(wordItems));
         const example = cleanEnglish(textForRow(exampleItems));
-        const meaning = textForRow(meaningItems, true)
-          .replace(/[|•▪]/g, " ").replace(/\s+/g, " ").trim();
+        const meaning = meaningItems.slice().sort((a, b) => a.order - b.order)
+          .map((item) => item.text).join(" ")
+          .replace(/[\u200E-\u200F\u202A-\u202E\u2066-\u2069]/g, "")
+          .replace(/\s*[\/|]\s*/g, "، ")
+          .replace(/[•▪]/g, " ").replace(/\s+/g, " ").trim();
         const number = parseInt(toLatinDigits(rowNumbers[index].text), 10);
         if (!word || !meaning) continue;
         entries.push({ number, word: word.replace(/[.,!?;:]+$/g, ""), meaning, example });
