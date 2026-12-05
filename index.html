@@ -132,8 +132,32 @@
     .word-sample h2, .faq h2 { margin: 0 0 8px; font-size: 16px; }
     .word-sample p { margin: 0 0 10px; font-size: 12px; }
     .word-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .word-item { padding: 8px 10px; border-radius: 8px; background: var(--bg-elevated); font-size: 13px; }
+    .word-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 8px; background: var(--bg-elevated); font-size: 13px; }
     .word-item strong { direction: ltr; display: inline-block; color: #93c5fd; }
+    .sample-audio {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 7px;
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      border-radius: 7px;
+      background: rgba(59, 130, 246, 0.13);
+      color: #bfdbfe;
+      font: inherit;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .sample-audio:hover, .sample-audio:focus-visible { background: var(--accent); color: #fff; }
+    .sample-speech-status { min-height: 18px; margin: 8px 0 0 !important; color: #a7f3d0 !important; }
+    .btn-payment {
+      margin: 0 0 8px;
+      border-color: rgba(52, 211, 153, 0.55);
+      background: linear-gradient(135deg, #047857, #059669);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(5, 150, 105, 0.22);
+    }
+    .btn-payment:hover { background: linear-gradient(135deg, #059669, #10b981); }
     .faq { margin: 18px 0; }
     .faq details { border-bottom: 1px solid var(--border-subtle); padding: 10px 0; }
     .faq summary { cursor: pointer; font-size: 13px; font-weight: 700; color: #e2e8f0; }
@@ -520,16 +544,18 @@
           <li>سيصلك كود التفعيل؛ أدخله هنا لفتح الكتاب.</li>
         </ol>
       </div>
+      <button type="button" id="instapay-open" class="btn-secondary btn-payment">شراء الكتاب الآن — 100 جنيه عبر InstaPay</button>
 
       <section class="word-sample" aria-labelledby="word-sample-title">
-        <h2 id="word-sample-title">أمثلة توضيحية</h2>
-        <p>أمثلة عامة للتوضيح فقط، وليست معاينة لصفحات الكتاب:</p>
+        <h2 id="word-sample-title">كلمات مختارة من الكتاب</h2>
+        <p>اضغط زر النطق بجوار أي كلمة للاستماع إليها:</p>
         <div class="word-grid">
-          <div class="word-item"><strong lang="en">Hello</strong> — مرحبًا</div>
-          <div class="word-item"><strong lang="en">Please</strong> — من فضلك</div>
-          <div class="word-item"><strong lang="en">Thank you</strong> — شكرًا</div>
-          <div class="word-item"><strong lang="en">Where?</strong> — أين؟</div>
+          <div class="word-item"><span><strong lang="en">Achieve</strong> — يحقق</span><button class="sample-audio" type="button" data-pronounce="Achieve" aria-label="استمع إلى نطق Achieve">🔊 <span>اسمع</span></button></div>
+          <div class="word-item"><span><strong lang="en">Opportunity</strong> — فرصة</span><button class="sample-audio" type="button" data-pronounce="Opportunity" aria-label="استمع إلى نطق Opportunity">🔊 <span>اسمع</span></button></div>
+          <div class="word-item"><span><strong lang="en">Negotiate</strong> — يتفاوض</span><button class="sample-audio" type="button" data-pronounce="Negotiate" aria-label="استمع إلى نطق Negotiate">🔊 <span>اسمع</span></button></div>
+          <div class="word-item"><span><strong lang="en">Reliable</strong> — موثوق</span><button class="sample-audio" type="button" data-pronounce="Reliable" aria-label="استمع إلى نطق Reliable">🔊 <span>اسمع</span></button></div>
         </div>
+        <p id="sample-speech-status" class="sample-speech-status" role="status" aria-live="polite"></p>
       </section>
 
       <section class="faq" aria-labelledby="faq-title">
@@ -557,7 +583,6 @@
         </div>
 
         <button type="submit" id="submit-btn" class="btn-primary">تفعيل وفتح الكتاب</button>
-        <button type="button" id="instapay-open" class="btn-secondary">عرض بيانات الدفع عبر InstaPay</button>
         <div id="error-msg" role="status" aria-live="polite"></div>
       </form>
       <p class="contact-line">للتواصل والدعم: <a href="tel:+201278941639" dir="ltr">01278941639</a> · <a href="https://wa.me/201278941639" target="_blank" rel="noopener noreferrer">راسلنا على واتساب</a></p>
@@ -862,19 +887,25 @@
       }
     }
 
-    function pronounceText(text) {
+    function pronounceText(text, statusElement = speechStatus) {
       if (!("speechSynthesis" in window)) {
-        speechStatus.textContent = "ميزة النطق غير متاحة في هذا المتصفح.";
+        statusElement.textContent = "ميزة النطق غير متاحة في هذا المتصفح.";
         return;
       }
-      speechStatus.textContent = `يُنطق الآن: ${text}`;
+      statusElement.textContent = `يُنطق الآن: ${text}`;
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = "en-US";
       utterance.rate = 0.85;
-      utterance.onend = () => { speechStatus.textContent = ""; };
+      utterance.onend = () => { statusElement.textContent = ""; };
       window.speechSynthesis.speak(utterance);
     }
+
+    document.querySelectorAll("[data-pronounce]").forEach((button) => {
+      button.addEventListener("click", () => {
+        pronounceText(button.dataset.pronounce, document.getElementById("sample-speech-status"));
+      });
+    });
 
     function goToPage(num) {
       if (!pdfDoc) return;
