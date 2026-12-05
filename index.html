@@ -312,48 +312,29 @@
       border-color: var(--accent);
     }
 
-    #word-pronunciation-panel {
-      width: min(100%, 1040px);
-      margin-top: 20px;
-      padding: 16px;
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      background: var(--bg-surface);
+    .word-audio-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
     }
-    #word-pronunciation-panel h2 { margin: 0 0 8px; font-size: 17px; }
-    #word-pronunciation-panel p { margin: 0 0 10px; color: var(--text-secondary); font-size: 12px; line-height: 1.6; }
-    .word-search {
-      width: 100%;
-      margin: 10px 0;
-      padding: 9px 11px;
-      border: 1px solid var(--border-subtle);
-      border-radius: 8px;
-      background: var(--bg-main);
-      color: var(--text-primary);
-      font: inherit;
-    }
-
-    .word-list { display: grid; gap: 6px; }
-    .word-entry {
-      justify-content: flex-start;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 8px;
-      border-radius: 8px;
-      background: var(--bg-elevated);
-    }
-    .word-label { flex: 1; direction: ltr; text-align: left; }
-    .word-speak-button {
-      width: 34px;
-      height: 34px;
-      border: 1px solid var(--border-subtle);
-      border-radius: 8px;
-      background: var(--bg-main);
-      color: var(--text-primary);
+    .word-audio-marker {
+      position: absolute;
+      z-index: 2;
+      width: 16px;
+      height: 16px;
+      padding: 0;
+      border: 1px solid rgba(37, 99, 235, 0.8);
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.88);
+      color: #fff;
+      font: 10px/14px Arial, sans-serif;
+      text-align: center;
       cursor: pointer;
+      pointer-events: auto;
     }
-    .word-speak-button:hover { border-color: var(--accent); background: var(--accent); }
+    .word-audio-marker:hover,
+    .word-audio-marker:focus-visible { background: var(--accent); transform: scale(1.12); }
 
     .progress-track {
       width: 100%;
@@ -508,14 +489,9 @@
       <div id="loading-status">جاري تحميل الكتاب...</div>
       <div class="page-wrapper" id="page-wrapper">
         <canvas id="pdf-canvas"></canvas>
+        <div id="word-audio-layer" class="word-audio-layer" aria-label="أزرار نطق كلمات الصفحة"></div>
       </div>
-      <section id="word-pronunciation-panel" aria-label="كلمات الصفحة ونطقها">
-        <h2>كلمات الصفحة</h2>
-        <p>اضغط أيقونة السماعة بجانب أي كلمة لسماع نطقها بالإنجليزية.</p>
-        <input id="word-search" class="word-search" type="search" placeholder="ابحث في كلمات الصفحة" aria-label="ابحث في كلمات الصفحة" />
-        <div id="word-list" class="word-list" aria-live="polite">ستظهر الكلمات هنا بعد تحميل الكتاب.</div>
-        <p id="speech-status" role="status" aria-live="polite"></p>
-      </section>
+      <div id="speech-status" class="speech-status" role="status" aria-live="polite"></div>
     </main>
   </section>
 
@@ -571,8 +547,7 @@
     const pageJumpInput = document.getElementById("page-jump");
     const progressFill = document.getElementById("progress-fill");
     const fullscreenBtn = document.getElementById("fullscreen-btn");
-    const wordSearch = document.getElementById("word-search");
-    const wordList = document.getElementById("word-list");
+    const wordAudioLayer = document.getElementById("word-audio-layer");
     const speechStatus = document.getElementById("speech-status");
 
     const canvas = document.getElementById("pdf-canvas");
@@ -584,7 +559,6 @@
     let currentRenderTask = null;
     let renderSequence = 0;
     let activeSession = null;
-    let pageWords = [];
 
     document.addEventListener("keydown", (event) => {
       if (readerScreen.style.display === "flex" && !event.ctrlKey && !event.metaKey &&
@@ -675,9 +649,9 @@
         });
         await currentRenderTask.promise;
         if (sequence !== renderSequence) return;
-        loadPageWords(page, sequence).catch((error) => {
+        loadWordAudioMarkers(page, viewport, sequence).catch((error) => {
           console.error("تعذر استخراج كلمات الصفحة:", error);
-          wordList.textContent = "تعذر استخراج الكلمات من هذه الصفحة.";
+          speechStatus.textContent = "تعذر تجهيز أزرار نطق الكلمات في هذه الصفحة.";
         });
         pageJumpInput.value = num;
         document.getElementById("prev-page").disabled = num <= 1;
@@ -695,45 +669,36 @@
       }
     }
 
-    async function loadPageWords(page, sequence) {
+    async function loadWordAudioMarkers(page, viewport, sequence) {
       const textContent = await page.getTextContent();
       if (sequence !== renderSequence) return;
-      const words = [];
+      wordAudioLayer.replaceChildren();
+      wordAudioLayer.style.width = `${viewport.width}px`;
+      wordAudioLayer.style.height = `${viewport.height}px`;
       for (const item of textContent.items) {
         if (!item.str) continue;
-        const matches = item.str.match(/[A-Za-z]+(?:['’][A-Za-z]+)*/g) || [];
-        words.push(...matches);
+        const matches = [...item.str.matchAll(/[A-Za-z]+(?:['’][A-Za-z]+)*/g)];
+        if (!matches.length) continue;
+        const tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
+        const angle = Math.atan2(tx[1], tx[0]);
+        const fontHeight = Math.max(9, Math.hypot(tx[2], tx[3]));
+        const runWidth = item.width * viewport.scale;
+        for (const match of matches) {
+          const charIndex = match.index + match[0].length / 2;
+          const x = tx[4] + charIndex / item.str.length * runWidth * Math.cos(angle);
+          const y = tx[5] + charIndex / item.str.length * runWidth * Math.sin(angle);
+          const marker = document.createElement("button");
+          marker.type = "button";
+          marker.className = "word-audio-marker";
+          marker.textContent = "🔊";
+          marker.title = `انطق ${match[0]}`;
+          marker.setAttribute("aria-label", `انطق كلمة ${match[0]}`);
+          marker.style.left = `${Math.max(0, Math.min(viewport.width - 16, x - 8))}px`;
+          marker.style.top = `${Math.max(0, Math.min(viewport.height - 16, y - fontHeight - 11))}px`;
+          marker.addEventListener("click", () => pronounceWord(match[0]));
+          wordAudioLayer.append(marker);
+        }
       }
-      pageWords = words;
-      renderWordList(words);
-    }
-
-    function renderWordList(words) {
-      const query = wordSearch.value.trim().toLowerCase();
-      const filtered = words.filter((word) => word.toLowerCase().includes(query));
-      wordList.replaceChildren();
-      if (!filtered.length) {
-        wordList.textContent = words.length ? "لا توجد كلمات مطابقة." : "لم أجد نصًا إنجليزيًا قابلًا للبحث في هذه الصفحة.";
-        return;
-      }
-      const fragment = document.createDocumentFragment();
-      for (const word of filtered) {
-        const entry = document.createElement("div");
-        entry.className = "word-entry";
-        const label = document.createElement("span");
-        label.className = "word-label";
-        label.textContent = word;
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "word-speak-button";
-        button.textContent = "🔊";
-        button.setAttribute("aria-label", `انطق ${word}`);
-        button.title = `انطق ${word}`;
-        button.addEventListener("click", () => pronounceWord(word));
-        entry.append(label, button);
-        fragment.append(entry);
-      }
-      wordList.append(fragment);
     }
 
     function pronounceWord(word) {
@@ -916,7 +881,6 @@
 
     document.getElementById("payment-close").addEventListener("click", () => paymentDialog.close());
 
-    wordSearch.addEventListener("input", () => renderWordList(pageWords));
 
     (async function restoreSession() {
       const savedSession = localStorage.getItem(STORAGE_KEY);
