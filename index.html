@@ -881,12 +881,21 @@
         String("٠١٢٣٤٥٦٧٨٩".indexOf(digit) >= 0 ? "٠١٢٣٤٥٦٧٨٩".indexOf(digit) : "۰۱۲۳۴۵۶۷۸۹".indexOf(digit)));
       const entries = [];
       for (let index = 0; index < rowNumbers.length; index++) {
-        const rowStart = rowNumbers[index].y - 2;
-        const rowEnd = index + 1 < rowNumbers.length ? rowNumbers[index + 1].y - 2 : viewport.height * 0.93;
+        const currentY = rowNumbers[index].y;
+        const previousGap = index > 0
+          ? currentY - rowNumbers[index - 1].y
+          : (rowNumbers[index + 1] ? rowNumbers[index + 1].y - currentY : 32);
+        const nextGap = index + 1 < rowNumbers.length
+          ? rowNumbers[index + 1].y - currentY
+          : previousGap;
+        // The number is vertically centered in its table row; use midpoints
+        // between row numbers so taller examples do not steal the next meaning.
+        const rowStart = currentY - previousGap / 2;
+        const rowEnd = currentY + nextGap / 2;
         const rowItems = positionedItems.filter((item) => item.y >= rowStart && item.y < rowEnd);
         const wordItems = rowItems.filter((item) => item.xRatio >= 0.65 && item.xRatio < 0.85 && /[A-Za-z]/.test(item.text));
         const exampleItems = rowItems.filter((item) => item.xRatio < 0.48 && /[A-Za-z]/.test(item.text));
-        const meaningItems = rowItems.filter((item) => /[\u0600-\u06FF]/.test(item.text));
+        const meaningItems = rowItems.filter((item) => item.xRatio >= 0.42 && item.xRatio < 0.7 && /[\u0600-\u06FF]/.test(item.text));
 
         const word = cleanEnglish(textForRow(wordItems));
         const example = cleanEnglish(textForRow(exampleItems));
