@@ -795,82 +795,71 @@
       wordAudioLayer.style.width = `${viewport.width}px`;
       wordAudioLayer.style.height = `${viewport.height}px`;
 
-      const lines = [];
+      const positionedItems = [];
       for (const item of textContent.items) {
-        if (!item.str) continue;
+        if (!item.str?.trim()) continue;
         const tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
-        const angle = Math.atan2(tx[1], tx[0]);
-        const fontHeight = Math.max(9, Math.hypot(tx[2], tx[3]));
-        const runWidth = item.width * viewport.scale;
-        const run = {
+        positionedItems.push({
           text: item.str.trim(),
           x: tx[4],
           y: tx[5],
-          right: tx[4] + runWidth * Math.cos(angle),
-          fontHeight,
-          angle
-        };
-        let line = lines.find((candidate) =>
-          Math.abs(candidate.y - run.y) <= Math.max(4, Math.min(candidate.fontHeight, run.fontHeight) * 0.45) &&
-          Math.abs(candidate.angle - run.angle) < 0.08
-        );
-        if (!line) {
-          line = { y: run.y, fontHeight: run.fontHeight, angle: run.angle, runs: [] };
-          lines.push(line);
-        }
-        line.runs.push(run);
+          width: Math.abs(item.width * viewport.scale),
+          fontHeight: Math.max(9, Math.hypot(tx[2], tx[3])),
+          xRatio: tx[4] / viewport.width
+        });
       }
 
-      const orderedLines = lines.map((line) => {
-        line.runs.sort((a, b) => a.x - b.x);
-        line.text = line.runs.map((run) => run.text).join(" ").replace(/\s+/g, " ").trim();
-        line.left = Math.min(...line.runs.map((run) => Math.min(run.x, run.right)));
-        line.top = line.y - line.fontHeight;
-        line.numbered = /^\s*[0-9٠-٩۰-۹]{1,4}[.)-]?\s/.test(line.text) ||
-          line.runs.some((run) => /^[0-9٠-٩۰-۹]{1,4}[.)-]?$/.test(run.text));
-        return line;
-      }).sort((a, b) => b.y - a.y);
+      // This PDF is a numbered vocabulary table: # at right, English word next,
+      // Arabic meaning, then an English example sentence on the left.
+      const rowNumbers = positionedItems
+        .filter((item) => item.xRatio > 0.85 && /^[0-9٠-٩۰-۹]{1,4}$/.test(item.text))
+        .sort((a, b) => a.y - b.y);
+      if (rowNumbers.length < 3) return;
 
-      let sentenceText = "";
-      let sentenceLine = null;
-      let previousLine = null;
-      const flushSentence = () => {
-        if (!sentenceText.trim() || !sentenceLine) return;
-        const parts = sentenceLine.numbered
-          ? sentenceText.split(/(?:^|\s)[0-9٠-٩۰-۹]{1,4}[.)-]?(?=\s|$)/).filter((part) => part.trim())
-          : (sentenceText.match(/[^.!?]+[.!?]?/g) || [sentenceText]);
-        parts.forEach((part, index) => {
-          const spokenText = [...part.matchAll(/[A-Za-z]+(?:['’][A-Za-z]+)*/g)]
-            .map((match) => match[0]).join(" ");
-          if (!spokenText) return;
-          const marker = document.createElement("button");
-          marker.type = "button";
-          marker.className = "word-audio-marker";
-          marker.textContent = "🔊";
-          marker.title = `انطق: ${spokenText}`;
-          marker.setAttribute("aria-label", `انطق الكلمة أو الجملة: ${spokenText}`);
-          marker.style.left = `${Math.max(0, Math.min(viewport.width - 22, sentenceLine.left - 24))}px`;
-          marker.style.top = `${Math.max(0, Math.min(viewport.height - 22, sentenceLine.top - 10 + index * 22))}px`;
-          marker.addEventListener("click", () => pronounceText(spokenText));
-          wordAudioLayer.append(marker);
-        });
-        sentenceText = "";
-        sentenceLine = null;
+      const addMarker = (text, anchor, label, side) => {
+        const spokenText = text.replace(/\([^)]*\)/g, " ")
+          .match(/[A-Za-z]+(?:['’][A-Za-z]+)*(?:[.,!?;:]?)/g)?.join(" ").trim();
+        if (!spokenText || !anchor) return;
+        const marker = document.createElement("button");
+        marker.type = "button";
+        marker.className = "word-audio-marker";
+        marker.textContent = "🔊";
+        marker.title = `انطق ${label}: ${spokenText}`;
+        marker.setAttribute("aria-label", `انطق ${label}: ${spokenText}`);
+        // Keep controls in the blank page margins so they line up with the table row
+        // without covering the English term or example sentence.
+        const left = side === "word" ? viewport.width * 0.925 : viewport.width * 0.005;
+        marker.style.left = `${Math.max(0, Math.min(viewport.width - 22, left))}px`;
+        marker.style.top = `${Math.max(0, Math.min(viewport.height - 22, anchor.y - anchor.fontHeight - 7))}px`;
+        marker.addEventListener("click", () => pronounceText(spokenText));
+        wordAudioLayer.append(marker);
       };
 
-      for (const line of orderedLines) {
+      const englishTextForRow = (items) => items
+        .sort((a, b) => Math.abs(a.y - b.y) > 3 ? a.y - b.y : a.x - b.x)
+        .map((item) => item.text)
+        .join(" ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      for (let index = 0; index < rowNumbers.length; index++) {
         if (sequence !== renderSequence) return;
-        const hasEnglish = /[A-Za-z]/.test(line.text);
-        if (!hasEnglish) continue;
-        const gap = previousLine ? previousLine.y - line.y : 0;
-        const newBlock = !previousLine || gap > Math.max(line.fontHeight, previousLine.fontHeight) * 1.8;
-        if (line.numbered || newBlock || /[.!?]\s*$/.test(sentenceText)) flushSentence();
-        if (!sentenceText) sentenceLine = line;
-        sentenceText += `${sentenceText ? " " : ""}${line.text}`;
-        previousLine = line;
-        if (line.numbered || /[.!?]\s*$/.test(line.text)) flushSentence();
+        const rowStart = rowNumbers[index].y - 2;
+        const rowEnd = index + 1 < rowNumbers.length ? rowNumbers[index + 1].y - 2 : viewport.height * 0.93;
+        const rowItems = positionedItems.filter((item) => item.y >= rowStart && item.y < rowEnd);
+        const wordItems = rowItems.filter((item) => item.xRatio >= 0.65 && item.xRatio < 0.85 && /[A-Za-z]/.test(item.text));
+        const exampleItems = rowItems.filter((item) => item.xRatio < 0.48 && /[A-Za-z]/.test(item.text));
+
+        const wordAnchor = wordItems.slice().sort((a, b) => a.y - b.y || a.x - b.x)[0];
+        const exampleAnchor = exampleItems.slice().sort((a, b) => a.y - b.y || a.x - b.x)[0];
+        if (wordAnchor) {
+          const word = englishTextForRow(wordItems).replace(/\([^)]*\)/g, " ");
+          addMarker(word, wordAnchor, "الكلمة", "word");
+        }
+        if (exampleAnchor) {
+          addMarker(englishTextForRow(exampleItems), exampleAnchor, "الجملة", "example");
+        }
       }
-      flushSentence();
     }
 
     function pronounceText(text) {
